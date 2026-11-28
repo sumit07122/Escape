@@ -22,7 +22,12 @@ import SnowEffect from '@/components/SnowEffect';
 import MountainWeatherWidget from '@/components/MountainWeatherWidget';
 
 export default async function HomePage() {
-  const availability = await getSeatAvailability();
+  const [availability, activeBusCount, cookieStore] = await Promise.all([
+    getSeatAvailability(),
+    safeDbQuery(() => db.bus.count({ where: { status: 'ACTIVE' } }), 2, 800),
+    cookies(),
+  ]);
+
   const tripConfig = availability.tripConfig;
   const availableSeats = availability.availableSeats;
   const depPrice = Number(tripConfig.depositPrice) || 1000;
@@ -30,14 +35,8 @@ export default async function HomePage() {
   const groupDiscount = Number(tripConfig.groupDiscountAmount) || 600;
   const groupThreshold = Number(tripConfig.groupSizeThreshold) || 5;
   const soloBalance = Math.max(0, soloPrice - depPrice);
-  const activeBusCount = await safeDbQuery(
-    () => db.bus.count({ where: { status: 'ACTIVE' } }),
-    2,
-    1000
-  );
 
   // Retrieve user session from cookie if logged in
-  const cookieStore = await cookies();
   const token =
     cookieStore.get('gla_user_session')?.value ||
     cookieStore.get('user_session')?.value;

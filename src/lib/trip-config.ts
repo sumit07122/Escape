@@ -109,10 +109,17 @@ async function persistLegacyTripConfig(config: TripConfigData) {
   });
 }
 
+let configTtlCache: { data: TripConfigData; expiresAt: number } | null = null;
+let availabilityTtlCache: { data: SeatAvailabilityResult; expiresAt: number } | null = null;
+const CACHE_TTL_MS = 15000; // 15 seconds high-performance in-memory micro-cache
+
 /**
- * Fetch dynamic TripConfig from database (Zero-stale fresh Supabase lookup)
+ * Fetch dynamic TripConfig from database (with in-memory micro-cache for sub-10ms response)
  */
 export async function getTripConfig(): Promise<TripConfigData> {
+  if (configTtlCache && Date.now() < configTtlCache.expiresAt) {
+    return configTtlCache.data;
+  }
   if (isDbTemporarilyOffline()) return memoryConfigCache;
   try {
     const config = await safeDbQuery(
@@ -120,7 +127,7 @@ export async function getTripConfig(): Promise<TripConfigData> {
         where: { id: 'global' },
       }),
       null,
-      4000
+      2500
     );
 
     if (config) {
@@ -162,6 +169,7 @@ export async function getTripConfig(): Promise<TripConfigData> {
         customTotalCapacity,
       };
       memoryConfigCache = merged;
+      configTtlCache = { data: merged, expiresAt: Date.now() + CACHE_TTL_MS };
       return merged;
     }
     await readLegacyTripConfig();
@@ -271,6 +279,8 @@ export async function updateTripConfig(data: Partial<TripConfigData>): Promise<T
     } catch (legacyError) {
       console.error('[TRIP_CONFIG_LEGACY_UPDATE_ERROR]:', legacyError);
     }
+    configTtlCache = null;
+    availabilityTtlCache = null;
     memoryConfigCache = merged;
     return merged;
   }
@@ -291,6 +301,10 @@ export interface SeatAvailabilityResult {
  * Formula: availableSeats = max(0, totalCapacity - confirmedCount - heldCount - blockedCount)
  */
 export async function getSeatAvailability(): Promise<SeatAvailabilityResult> {
+  if (availabilityTtlCache && Date.now() < availabilityTtlCache.expiresAt) {
+    return availabilityTtlCache.data;
+  }
+
   const tripConfig = await getTripConfig();
   const rawTotalCapacity = Math.max(0, Number(tripConfig.totalCapacity) || 75);
 
@@ -302,30 +316,31 @@ export async function getSeatAvailability(): Promise<SeatAvailabilityResult> {
     try {
       await safeDbQuery(
         async () => {
-          await cleanExpiredHolds().catch(() => {});
-          const confirmedBookings = await db.booking.findMany({
-            where: { bookingStatus: 'CONFIRMED' },
-            select: {
-              travellersCount: true,
-              travellers: { select: { id: true } },
-            },
-          });
+          const [confirmedBookings, held, blocked] = await Promise.all([
+            db.booking.findMany({
+              where: { bookingStatus: 'CONFIRMED' },
+              select: {
+                travellersCount: true,
+                travellers: { select: { id: true } },
+              },
+            }),
+            db.seatHold.count({
+              where: {
+                expiresAt: { gt: new Date() },
+                status: 'ACTIVE',
+              },
+            }),
+            db.busSeat.count({
+              where: { status: 'BLOCKED' },
+            }),
+          ]);
 
           confirmedCount = confirmedBookings.reduce(
             (acc, b) => acc + Math.max(b.travellers?.length || 0, b.travellersCount || 1),
             0
           );
-
-          heldCount = await db.seatHold.count({
-            where: {
-              expiresAt: { gt: new Date() },
-              status: 'ACTIVE',
-            },
-          });
-
-          blockedCount = await db.busSeat.count({
-            where: { status: 'BLOCKED' },
-          });
+          heldCount = held;
+          blockedCount = blocked;
         },
         undefined,
         1500
@@ -347,7 +362,7 @@ export async function getSeatAvailability(): Promise<SeatAvailabilityResult> {
     ? Math.max(0, Number(tripConfig.customAvailableSeats))
     : liveAvailable;
 
-  return {
+  const result: SeatAvailabilityResult = {
     totalCapacity,
     confirmedCount,
     heldCount,
@@ -356,4 +371,7 @@ export async function getSeatAvailability(): Promise<SeatAvailabilityResult> {
     tripConfig,
     isCustomOverride: isCustom,
   };
+
+  availabilityTtlCache = { data: result, expiresAt: Date.now() + CACHE_TTL_MS };
+  return result;
 }

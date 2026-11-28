@@ -9,6 +9,7 @@ import WhatsAppCommunityButton from '@/components/WhatsAppCommunityButton';
 import SocialProofPopup from '@/components/SocialProofPopup';
 import VisitorLeadPopup from '@/components/auth/VisitorLeadPopup';
 import CommunitySocialPopup from '@/components/CommunitySocialPopup';
+import WhatsAppVisitorDispatcher from '@/components/WhatsAppVisitorDispatcher';
 
 export default function PublicSiteLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -31,6 +32,7 @@ export default function PublicSiteLayout({ children }: { children: React.ReactNo
       <Footer />
       <MobileBottomBar />
       <WhatsAppCommunityButton />
+      <WhatsAppVisitorDispatcher />
       <CommunitySocialPopup />
       <SocialProofPopup />
       <VisitorLeadPopup />

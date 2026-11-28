@@ -308,6 +308,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Double-check verification before booking creation
+    if (resolvedUserId) {
+      const verifiedUser = await db.user.findUnique({ where: { id: resolvedUserId }, select: { id: true } });
+      if (!verifiedUser) resolvedUserId = null;
+    }
+
     // Auto-register Partner 2 / additional travellers in db.user for complete lead & account tracking
     if (travellers.length >= 2 && travellers[1]?.fullName) {
       const p2 = travellers[1];
@@ -335,60 +341,81 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Create booking record in database
-    const booking = await db.booking.create({
-      data: {
-        bookingId,
-        tripId: trip.id,
-        packageId: selectedPackage.id,
-        userId: resolvedUserId,
-        primaryTravellerName: primaryTraveller.fullName || customerUser.name || 'Primary Traveller',
-        primaryEmail: primaryTraveller.email || customerUser.email || `${customerUser.phone}@phone.himalayaescape.invalid`,
-        primaryPhone: primaryTraveller.phone || customerUser.phone || '0000000000',
-        gender: primaryTraveller.gender || 'NOT_SPECIFIED',
-        emergencyContactName: primaryTraveller.emergencyContactName.trim(),
-        emergencyContactPhone: primaryTraveller.emergencyContactPhone.trim(),
-        sittingPreference: sittingPreference || 'NO_PREFERENCE',
-        travellersCount,
-        totalAmount: baseTotal,
-        reservationAmount: depositAmount,
-        discountAmount: discountAmount,
-        finalAmount: totalPackage,
-        remainingBalance: balanceDue,
-        paymentStatus: 'PENDING',
-        bookingStatus: 'PENDING',
-        busId,
-        notes: calculatedPricing.couponCode ? `Coupon applied: ${calculatedPricing.couponCode}` : undefined,
-        travellers: {
-          create: travellers.map((t: TravellerInput, index: number) => ({
-            fullName: t.fullName || `Student ${index + 1}`,
-            phone: t.phone || primaryTraveller.phone || '',
-            email: t.email || primaryTraveller.email || '',
-            gender: t.gender || 'NOT_SPECIFIED',
-            collegeId: t.collegeId || (t as any).rollNumber || null,
-            rollNumber: (t as any).rollNumber || t.collegeId || null,
-            emergencyContactName: t.emergencyContactName!.trim(),
-            emergencyContactPhone: t.emergencyContactPhone!.trim(),
-            assignedSeatNumber: selectedSeats[index],
-            assignedBusNumber: heldSeats[0]?.busId === busId ? 'Assigned' : null,
-          })),
+    // Create booking record in database with self-healing FK fallback
+    const bookingPayload = {
+      bookingId,
+      tripId: trip.id,
+      packageId: selectedPackage.id,
+      userId: resolvedUserId,
+      primaryTravellerName: primaryTraveller.fullName || customerUser.name || 'Primary Traveller',
+      primaryEmail: primaryTraveller.email || customerUser.email || `${customerUser.phone}@phone.himalayaescape.invalid`,
+      primaryPhone: primaryTraveller.phone || customerUser.phone || '0000000000',
+      gender: primaryTraveller.gender || 'NOT_SPECIFIED',
+      emergencyContactName: primaryTraveller.emergencyContactName.trim(),
+      emergencyContactPhone: primaryTraveller.emergencyContactPhone.trim(),
+      sittingPreference: sittingPreference || 'NO_PREFERENCE',
+      travellersCount,
+      totalAmount: baseTotal,
+      reservationAmount: depositAmount,
+      discountAmount: discountAmount,
+      finalAmount: totalPackage,
+      remainingBalance: balanceDue,
+      paymentStatus: 'PENDING',
+      bookingStatus: 'PENDING',
+      busId,
+      notes: calculatedPricing.couponCode ? `Coupon applied: ${calculatedPricing.couponCode}` : undefined,
+      travellers: {
+        create: travellers.map((t: TravellerInput, index: number) => ({
+          fullName: t.fullName || `Student ${index + 1}`,
+          phone: t.phone || primaryTraveller.phone || '',
+          email: t.email || primaryTraveller.email || '',
+          gender: t.gender || 'NOT_SPECIFIED',
+          collegeId: t.collegeId || (t as any).rollNumber || null,
+          rollNumber: (t as any).rollNumber || t.collegeId || null,
+          emergencyContactName: t.emergencyContactName!.trim(),
+          emergencyContactPhone: t.emergencyContactPhone!.trim(),
+          assignedSeatNumber: selectedSeats[index],
+          assignedBusNumber: heldSeats[0]?.busId === busId ? 'Assigned' : null,
+        })),
+      },
+      payments: {
+        create: {
+          razorpayOrderId: orderResult.orderId,
+          amount: depositAmount,
+          currency: 'INR',
+          paymentType: 'RESERVATION',
+          status: 'PENDING',
         },
-        payments: {
-          create: {
-            razorpayOrderId: orderResult.orderId,
-            amount: depositAmount,
-            currency: 'INR',
-            paymentType: 'RESERVATION',
-            status: 'PENDING',
+      },
+    };
+
+    let booking;
+    try {
+      booking = await db.booking.create({
+        data: bookingPayload,
+        include: {
+          travellers: true,
+          payments: true,
+          bus: true,
+          package: true,
+        },
+      });
+    } catch (createErr: any) {
+      if (String(createErr?.message).includes('Booking_userId_fkey') || String(createErr?.message).includes('foreign key constraint')) {
+        console.warn('Auto-healing Booking_userId_fkey constraint: falling back to userId = null');
+        booking = await db.booking.create({
+          data: { ...bookingPayload, userId: null },
+          include: {
+            travellers: true,
+            payments: true,
+            bus: true,
+            package: true,
           },
-        },
-      },
-      include: {
-        travellers: true,
-        bus: true,
-        package: true,
-      },
-    });
+        });
+      } else {
+        throw createErr;
+      }
+    }
 
     // 9. Link seat holds to this newly created booking
     for (const seat of heldSeats) {

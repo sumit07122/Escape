@@ -7,7 +7,8 @@ import {
   ShieldCheck, QrCode, LogOut, RefreshCw, LayoutDashboard,
   Mountain, Lock, User, ArrowLeft, PanelsTopLeft, CalendarDays,
   Building2, Ticket, Users, CreditCard, Bus, BarChart3, Receipt,
-  Settings, ScrollText, Truck, Tag, ExternalLink, Images
+  Settings, ScrollText, Truck, Tag, ExternalLink, Images,
+  AlertTriangle, MessageSquare
 } from 'lucide-react';
 
 interface AdminStats {
@@ -29,6 +30,7 @@ export default function AdminLayout({
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
+  const [openErrorsCount, setOpenErrorsCount] = useState<number>(0);
 
   // Login Form State
   const [loginUsername, setLoginUsername] = useState('');
@@ -39,13 +41,16 @@ export default function AdminLayout({
   const fetchStats = useCallback(async () => {
     try {
       setStatsLoading(true);
-      const res = await fetch(`/api/admin/dashboard/stats?t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
-      });
+      const [res, errRes] = await Promise.all([
+        fetch(`/api/admin/dashboard/stats?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+        }),
+        fetch('/api/telemetry/report-error', { cache: 'no-store' }).catch(() => null),
+      ]);
+
       if (res.ok) {
         const json = await res.json();
-
         if (json?.stats) {
           setStats({
             capacity: json.stats.capacity ?? 75,
@@ -54,6 +59,11 @@ export default function AdminLayout({
             remainingBalances: json.stats.remainingBalances || 0,
           });
         }
+      }
+
+      if (errRes && errRes.ok) {
+        const errJson = await errRes.json();
+        setOpenErrorsCount(errJson?.openCount ?? 0);
       }
     } catch (err) {
       console.error('Failed to fetch admin stats:', err);
@@ -274,6 +284,7 @@ export default function AdminLayout({
       { label: 'Reservations', href: '/admin/bookings', icon: Ticket },
       { label: 'Travellers', href: '/admin/travellers', icon: Users },
       { label: 'Registered users', href: '/admin/users', icon: User },
+      { label: 'WhatsApp dispatcher', href: '/admin/dispatcher', icon: MessageSquare },
       { label: 'Groups', href: '/admin/groups', icon: Users },
       { label: 'Payments', href: '/admin/payments', icon: CreditCard },
     ] },
@@ -286,6 +297,7 @@ export default function AdminLayout({
       { label: 'Transport', href: '/admin/transport', icon: Truck },
     ] },
     { label: 'System', items: [
+      { label: 'Error monitor', href: '/admin/errors', icon: AlertTriangle },
       { label: 'Settings', href: '/admin/settings', icon: Settings },
       { label: 'Activity log', href: '/admin/audit-logs', icon: ScrollText },
     ] },
@@ -416,6 +428,24 @@ export default function AdminLayout({
                 Hello, <strong className="text-white">{adminUser?.name?.split(' ')[0] || 'Coordinator'}</strong>! 👋
               </span>
             </div>
+
+            <Link
+              href="/admin/errors"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
+                openErrorsCount > 0
+                  ? 'bg-rose-950/60 border-rose-500/40 text-rose-300 hover:bg-rose-900/60 animate-pulse'
+                  : 'bg-stone-900/80 border-white/10 text-stone-400 hover:text-stone-200'
+              }`}
+              title="Real-Time Error Telemetry & Auto-Healing Monitor"
+            >
+              <AlertTriangle className={`w-3.5 h-3.5 ${openErrorsCount > 0 ? 'text-rose-400' : 'text-stone-500'}`} />
+              <span className="hidden sm:inline">Telemetry</span>
+              {openErrorsCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black leading-tight">
+                  {openErrorsCount}
+                </span>
+              )}
+            </Link>
 
             <a
               href="/"

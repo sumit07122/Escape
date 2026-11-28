@@ -236,6 +236,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Double-check verification before booking creation
+    if (resolvedUserId) {
+      const verifiedUser = await db.user.findUnique({ where: { id: resolvedUserId }, select: { id: true } });
+      if (!verifiedUser) resolvedUserId = null;
+    }
+
     // Auto-register Partner 2 / additional travellers in db.user for complete lead & account tracking
     if (travellers.length >= 2 && travellers[1]?.fullName) {
       const p2 = travellers[1];
@@ -263,60 +269,79 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Create Booking and Pending Payment record
-    const booking = await db.booking.create({
-      data: {
-        bookingId: generatedId,
-        tripId: activeTrip.id,
-        packageId: selectedPackage.id,
-        userId: resolvedUserId,
-        primaryTravellerName: primaryTraveller.fullName || 'Lead Traveller',
-        primaryPhone: primaryTraveller.phone || primaryTraveller.emergencyContactPhone || '0000000000',
-        primaryEmail: primaryTraveller.email || customerUser.email || `${customerUser.phone}@phone.himalayaescape.invalid`,
-        gender: primaryTraveller.gender || 'NOT_SPECIFIED',
-        emergencyContactName: primaryTraveller.emergencyContactName?.trim() || 'Parent / Guardian',
-        emergencyContactPhone: primaryTraveller.emergencyContactPhone?.trim() || '9999999999',
-        sittingPreference: sittingPreference || 'NO_PREFERENCE',
-        travellersCount,
-        totalAmount: baseTotal,
-        reservationAmount: depositAmount,
-        discountAmount: discountAmount,
-        finalAmount: totalPackage,
-        remainingBalance: balanceDue,
-        paymentStatus: 'PENDING',
-        bookingStatus: 'PENDING',
-        busId,
-        notes: couponCode ? `Coupon: ${couponCode}` : undefined,
-        travellers: {
-          create: travellers.map((t: TravellerInput, index: number) => ({
-            fullName: t.fullName || `Student ${index + 1}`,
-            phone: t.phone || primaryTraveller.phone || '',
-            email: t.email || primaryTraveller.email || '',
-            gender: t.gender || 'NOT_SPECIFIED',
-            collegeId: t.collegeId || (t as any).rollNumber || null,
-            rollNumber: (t as any).rollNumber || t.collegeId || null,
-            emergencyContactName: t.emergencyContactName?.trim() || 'Parent / Guardian',
-            emergencyContactPhone: t.emergencyContactPhone?.trim() || '9999999999',
-            assignedSeatNumber: selectedSeats[index],
-            assignedBusNumber: heldSeats[0]?.busId === busId ? 'Assigned' : null,
-          })),
+    // Create Booking and Pending Payment record with self-healing FK fallback
+    const bookingPayload = {
+      bookingId: generatedId,
+      tripId: activeTrip.id,
+      packageId: selectedPackage.id,
+      userId: resolvedUserId,
+      primaryTravellerName: primaryTraveller.fullName || 'Lead Traveller',
+      primaryPhone: primaryTraveller.phone || primaryTraveller.emergencyContactPhone || '0000000000',
+      primaryEmail: primaryTraveller.email || customerUser.email || `${customerUser.phone}@phone.himalayaescape.invalid`,
+      gender: primaryTraveller.gender || 'NOT_SPECIFIED',
+      emergencyContactName: primaryTraveller.emergencyContactName?.trim() || 'Parent / Guardian',
+      emergencyContactPhone: primaryTraveller.emergencyContactPhone?.trim() || '9999999999',
+      sittingPreference: sittingPreference || 'NO_PREFERENCE',
+      travellersCount,
+      totalAmount: baseTotal,
+      reservationAmount: depositAmount,
+      discountAmount: discountAmount,
+      finalAmount: totalPackage,
+      remainingBalance: balanceDue,
+      paymentStatus: 'PENDING',
+      bookingStatus: 'PENDING',
+      busId,
+      notes: couponCode ? `Coupon: ${couponCode}` : undefined,
+      travellers: {
+        create: travellers.map((t: TravellerInput, index: number) => ({
+          fullName: t.fullName || `Student ${index + 1}`,
+          phone: t.phone || primaryTraveller.phone || '',
+          email: t.email || primaryTraveller.email || '',
+          gender: t.gender || 'NOT_SPECIFIED',
+          collegeId: t.collegeId || (t as any).rollNumber || null,
+          rollNumber: (t as any).rollNumber || t.collegeId || null,
+          emergencyContactName: t.emergencyContactName?.trim() || 'Parent / Guardian',
+          emergencyContactPhone: t.emergencyContactPhone?.trim() || '9999999999',
+          assignedSeatNumber: selectedSeats[index],
+          assignedBusNumber: heldSeats[0]?.busId === busId ? 'Assigned' : null,
+        })),
+      },
+      payments: {
+        create: {
+          razorpayOrderId: orderId,
+          amount: depositAmount,
+          currency: 'INR',
+          paymentType: 'RESERVATION',
+          status: 'PENDING',
         },
-        payments: {
-          create: {
-            razorpayOrderId: orderId,
-            amount: depositAmount,
-            currency: 'INR',
-            paymentType: 'RESERVATION',
-            status: 'PENDING',
+      },
+    };
+
+    let booking;
+    try {
+      booking = await db.booking.create({
+        data: bookingPayload,
+        include: {
+          travellers: true,
+          payments: true,
+          bus: true,
+        },
+      });
+    } catch (createErr: any) {
+      if (String(createErr?.message).includes('Booking_userId_fkey') || String(createErr?.message).includes('foreign key constraint')) {
+        console.warn('Auto-healing Booking_userId_fkey constraint: falling back to userId = null');
+        booking = await db.booking.create({
+          data: { ...bookingPayload, userId: null },
+          include: {
+            travellers: true,
+            payments: true,
+            bus: true,
           },
-        },
-      },
-      include: {
-        travellers: true,
-        bus: true,
-        payments: true,
-      },
-    });
+        });
+      } else {
+        throw createErr;
+      }
+    }
 
     // Query custom UPI VPA from settings if configured
     let customVpa = process.env.NEXT_PUBLIC_DEFAULT_UPI_VPA || process.env.DEFAULT_UPI_VPA || 'gdark909@okicici';
