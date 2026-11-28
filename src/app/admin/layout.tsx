@@ -245,7 +245,24 @@ export default function AdminLayout({
   const activeCap = stats?.confirmedTravellers || 0;
   const revCollected = stats?.reservationRevenue || 0;
   const gatePending = stats?.remainingBalances || 0;
+
+  const isDevansh =
+    adminUser?.name?.toLowerCase().includes('devansh') ||
+    adminUser?.email?.toLowerCase().includes('devansh');
+
   const navGroups = [
+    ...(isDevansh
+      ? [
+          {
+            label: '💰 Finance & Treasury',
+            items: [
+              { label: 'Payments & Ledger', href: '/admin/payments', icon: CreditCard },
+              { label: 'Expenses & Cashflow', href: '/admin/expenses', icon: Receipt },
+              { label: 'Revenue Reports', href: '/admin/reports', icon: BarChart3 },
+            ],
+          },
+        ]
+      : []),
     { label: 'Workspace', items: [
       { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
       { label: 'Site editor', href: '/admin/site-editor', icon: PanelsTopLeft },
@@ -311,7 +328,13 @@ export default function AdminLayout({
         <div className="border-t border-white/[0.07] p-4">
           <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] p-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1f3c31] text-xs font-bold text-emerald-100">{(adminUser?.name || 'A').slice(0, 1).toUpperCase()}</span>
-            <span><strong className="block text-[11px] text-stone-200">{adminUser?.name || 'Administrator'}</strong><span className="mt-0.5 block text-[9px] uppercase tracking-wider text-stone-500">Site administrator</span></span>
+            <div>
+              <span className="text-[10px] font-bold text-amber-400 block">Hello, {adminUser?.name?.split(' ')[0] || 'Team'}! 👋</span>
+              <strong className="block text-[11px] text-stone-200">{adminUser?.name || 'Administrator'}</strong>
+              <span className="mt-0.5 block text-[9px] uppercase tracking-wider text-stone-400 font-medium">
+                {isDevansh ? 'Finance & Operations Lead' : 'Expedition Coordinator'}
+              </span>
+            </div>
           </div>
         </div>
       </aside>
@@ -387,6 +410,13 @@ export default function AdminLayout({
 
           {/* Right: Direct Actions (View Site, QR Scanner & Sign Out) */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-stone-300">
+                Hello, <strong className="text-white">{adminUser?.name?.split(' ')[0] || 'Coordinator'}</strong>! 👋
+              </span>
+            </div>
+
             <a
               href="/"
               target="_blank"

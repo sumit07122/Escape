@@ -10,7 +10,7 @@ import {
   Mountain, Calendar, ArrowRight, ShieldCheck,
   CheckCircle2, Bus, Users, AlertCircle,
   Check, UserRound, Sparkles, Tag,
-  Phone, MessageCircle
+  Phone, MessageCircle, Camera, ExternalLink
 } from 'lucide-react';
 import { TRIP_METADATA, CONTACT_INFO, ITINERARY_DAYS } from '@/lib/constants';
 import { getSeatAvailability } from '@/lib/trip-config';
@@ -675,6 +675,92 @@ export default async function HomePage() {
             <p className="text-[11px] text-[#171918]/60 italic border-t border-[#D8D2C4] pt-2">
               * Note: Independent student-organized expedition. Not an officially sponsored university event.
             </p>
+          </div>
+        </section>
+
+        {/* ======================================================== */}
+        {/* 8.5 OFFICIAL EXPEDITION COMMUNITY (WHATSAPP & INSTAGRAM) */}
+        {/* ======================================================== */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="text-center space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#163C32]/10 border border-[#163C32]/20 text-[10px] font-bold text-[#163C32] uppercase tracking-widest">
+              <Sparkles className="w-3.5 h-3.5 text-[#D87945]" />
+              <span>STUDENT SQUAD & SOCIALS</span>
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#171918]">
+              Connect with Fellow Travellers
+            </h2>
+            <p className="text-xs sm:text-sm text-[#646864] max-w-md mx-auto">
+              Join the official student trip WhatsApp community and follow our Instagram for mountain reels, stories, and snow updates.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* WhatsApp Card */}
+            <div className="p-6 rounded-3xl bg-white border border-[#D8D2C4] shadow-sm flex flex-col justify-between space-y-4 hover:border-emerald-500 transition-colors">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-2xl bg-[#25D366] text-white flex items-center justify-center shadow-md">
+                    <MessageCircle className="w-6 h-6 fill-white" />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                    OFFICIAL GROUP
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-black text-[#171918]">
+                    Expedition WhatsApp Squad
+                  </h3>
+                  <p className="text-xs text-[#646864] leading-relaxed">
+                    Real-time bus seat announcements, room roommate matchmaking, DJ night song requests, and direct coordinator emergency support.
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href="https://chat.whatsapp.com/BpzC0H0GEM6GlhslBJWDTE"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4 fill-white" />
+                <span>Join Official WhatsApp Community</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            {/* Instagram Card */}
+            <div className="p-6 rounded-3xl bg-white border border-[#D8D2C4] shadow-sm flex flex-col justify-between space-y-4 hover:border-rose-400 transition-colors">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center shadow-md">
+                    <Camera className="w-6 h-6 text-white" />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">
+                    DAILY REELS & STORIES
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-black text-[#171918]">
+                    Follow @himalayan.escape_
+                  </h3>
+                  <p className="text-xs text-[#646864] leading-relaxed">
+                    Behind-the-scenes road trip footage, Solang snow condition reports, student campfire acoustic clips, and expedition photography.
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href={CONTACT_INFO.instagram}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] hover:opacity-95 text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Camera className="w-4 h-4 text-white" />
+                <span>Follow on Instagram (@himalayan.escape_)</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         </section>
 
