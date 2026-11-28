@@ -263,10 +263,16 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const body = await request.json().catch(() => ({}));
-    const { id, name, email, phone, role } = body;
+    const { id, name, email, phone, role, password } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
+    }
+
+    let passwordHash: string | undefined = undefined;
+    if (password && String(password).trim()) {
+      const bcrypt = await import('bcryptjs');
+      passwordHash = await bcrypt.hash(String(password).trim(), 10);
     }
 
     const updatedUser = await db.user.update({
@@ -276,6 +282,7 @@ export async function PATCH(request: NextRequest) {
         ...(email !== undefined && { email: String(email).trim().toLowerCase() }),
         ...(phone !== undefined && { phone: String(phone).trim() }),
         ...(role !== undefined && { role: String(role).toUpperCase() }),
+        ...(passwordHash !== undefined && { passwordHash }),
       },
     });
 

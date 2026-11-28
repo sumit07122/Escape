@@ -61,12 +61,27 @@ export async function GET() {
     const expenses = await db.expense.findMany();
     const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
 
-    // Financial totals
+    // Financial totals (Excluding Admin / Staff complimentary allocations)
+    const adminPhones = new Set(['9368287947', '7017936338', '8126854850', '6398412828']);
+    const isStaffOrAdminBooking = (b: any) => {
+      const cleanPhone = b.primaryPhone ? b.primaryPhone.replace(/[^0-9]/g, '').slice(-10) : '';
+      const notesUpper = (b.notes || '').toUpperCase();
+      return (
+        adminPhones.has(cleanPhone) ||
+        notesUpper.includes('ADMIN') ||
+        notesUpper.includes('STAFF') ||
+        notesUpper.includes('COORDINATOR') ||
+        notesUpper.includes('ALLOCATED')
+      );
+    };
+
     const confirmedBookings = bookings.filter((b) => b.bookingStatus === 'CONFIRMED');
-    const totalRevenue = confirmedBookings.reduce((sum, b) => sum + b.finalAmount, 0);
-    const reservationCollected = confirmedBookings.reduce((sum, b) => sum + b.reservationAmount, 0);
-    const remainingReceivable = confirmedBookings.reduce((sum, b) => sum + b.remainingBalance, 0);
-    const totalDiscounts = confirmedBookings.reduce((sum, b) => sum + b.discountAmount, 0);
+    const payingStudentBookings = confirmedBookings.filter((b) => !isStaffOrAdminBooking(b));
+
+    const totalRevenue = payingStudentBookings.reduce((sum, b) => sum + b.finalAmount, 0);
+    const reservationCollected = payingStudentBookings.reduce((sum, b) => sum + b.reservationAmount, 0);
+    const remainingReceivable = payingStudentBookings.reduce((sum, b) => sum + b.remainingBalance, 0);
+    const totalDiscounts = payingStudentBookings.reduce((sum, b) => sum + b.discountAmount, 0);
 
     const netProfitOrLoss = totalRevenue - totalExpenses;
 

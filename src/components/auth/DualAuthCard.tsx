@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock, Eye, EyeOff, Loader2, AlertCircle, ArrowRight, User, Phone, CheckCircle2, ShieldCheck, Check, MessageSquare } from 'lucide-react';
+import { Lock, Eye, EyeOff, Loader2, AlertCircle, ArrowRight, User, Phone, CheckCircle2, ShieldCheck, Check, MessageSquare, X, KeyRound, ExternalLink, HelpCircle } from 'lucide-react';
 
 interface DualAuthCardProps {
   returnUrl?: string;
@@ -37,6 +37,7 @@ export default function DualAuthCard({
   const [termsAccepted, setTermsAccepted] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -381,15 +382,23 @@ export default function DualAuthCard({
 
         {/* Forgot password in SIGN_IN mode */}
         {mode === 'SIGN_IN' && (
-          <div className="flex items-center justify-end text-[11px]">
+          <div className="flex items-center justify-between text-[11px] pt-0.5">
+            <button
+              type="button"
+              onClick={() => setShowForgotModal(true)}
+              className="text-[#D87945] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <KeyRound className="w-3 h-3" />
+              <span>Forgot / Change Password?</span>
+            </button>
             <a
-              href="https://wa.me/918126854850?text=Hi%20coordinator%2C%20I%20need%20help%20recovering%20my%20Himalayan%20Escape%20password."
+              href={`https://wa.me/917017936338?text=${encodeURIComponent(`Hi Sumit! Need help signing into my Himalayan Escape account. My mobile number is: ${phone ? '+91 ' + phone : ''}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#163C32] font-semibold hover:underline flex items-center gap-1"
             >
               <MessageSquare className="w-3 h-3" />
-              <span>Forgot Password? WhatsApp Support</span>
+              <span>WhatsApp Helpline</span>
             </a>
           </div>
         )}
@@ -453,6 +462,74 @@ export default function DualAuthCard({
           Terms & Conditions
         </Link>
       </div>
+
+      {/* Forgot / Change Password Modal */}
+      {showForgotModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#D8D2C4] space-y-4 text-left relative">
+            <button
+              type="button"
+              onClick={() => setShowForgotModal(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors"
+              aria-label="Close dialog"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-700 flex items-center justify-center shrink-0">
+                <KeyRound className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base sm:text-lg font-black text-[#171918]">
+                  Reset or Change Password
+                </h3>
+                <p className="text-[11px] text-[#646864]">
+                  Instant verification via Lead Developer & Coordinator
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#F7F5EF] border border-[#D8D2C4] space-y-2 text-xs text-[#171918]">
+              <p className="leading-relaxed">
+                To reset or change your account password, reach out directly to the <strong>Lead Developer & Expedition Coordinator (Sumit)</strong>.
+              </p>
+              <div className="pt-1.5 border-t border-[#D8D2C4] flex items-center justify-between text-[11px]">
+                <span className="text-[#646864]">Coordinator Contact:</span>
+                <span className="font-mono font-bold text-[#163C32]">+91 7017936338</span>
+              </div>
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-[#646864]">Turnaround Time:</span>
+                <span className="font-bold text-emerald-700">Instant (Within 2 Mins)</span>
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <a
+                href={`https://wa.me/917017936338?text=${encodeURIComponent(`Hi Developer Sumit! I need to reset/change my password for my Himalayan Escape account. My registered mobile number is: ${phone ? '+91 ' + phone : '[Your Mobile Number]'}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Message on WhatsApp (+91 7017936338)</span>
+              </a>
+
+              <a
+                href="tel:+917017936338"
+                className="w-full py-2.5 rounded-xl bg-[#F7F5EF] hover:bg-[#EAE6DC] border border-[#D8D2C4] text-[#171918] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Phone className="w-4 h-4 text-[#163C32]" />
+                <span>Call Coordinator Directly</span>
+              </a>
+            </div>
+
+            <p className="text-[10px] text-center text-[#646864] pt-1">
+              Admins can also reset passwords directly inside the Admin Console.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

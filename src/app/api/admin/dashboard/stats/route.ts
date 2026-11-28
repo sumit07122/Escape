@@ -88,18 +88,40 @@ export async function GET() {
     // Recalculate available capacity strictly against confirmed travellers
     const calculatedAvailableCapacity = Math.max(0, capacity - confirmedTravellers);
 
-    // Financial derivations
-    const totalDepositsCollected = confirmedBookingsList.reduce((acc, b) => {
-      // Sum either verified reservation payments or recorded reservationAmount
+    // Identify Staff & Admin Bookings to exclude from commercial revenue calculations
+    const adminPhones = new Set([
+      '9368287947', // Ayush Kaushik
+      '7017936338', // Shrikant Thakur Rajawat / Sumit
+      '8126854850', // GLA Helpline
+      '6398412828', // Helpline 2
+    ]);
+
+    const isStaffOrAdminBooking = (b: any) => {
+      const cleanPhone = b.primaryPhone ? b.primaryPhone.replace(/[^0-9]/g, '').slice(-10) : '';
+      const notesUpper = (b.notes || '').toUpperCase();
+      return (
+        adminPhones.has(cleanPhone) ||
+        notesUpper.includes('ADMIN') ||
+        notesUpper.includes('STAFF') ||
+        notesUpper.includes('COORDINATOR') ||
+        notesUpper.includes('ALLOCATED')
+      );
+    };
+
+    // Filter strictly paying student bookings for financial totals
+    const studentPayingBookings = confirmedBookingsList.filter((b) => !isStaffOrAdminBooking(b));
+
+    // Financial derivations (Excluding Admin / Staff allocations)
+    const totalDepositsCollected = studentPayingBookings.reduce((acc, b) => {
       return acc + (b.reservationAmount || 0);
     }, 0);
 
-    const outstandingBalances = confirmedBookingsList.reduce(
+    const outstandingBalances = studentPayingBookings.reduce(
       (acc, b) => acc + Math.max(0, b.remainingBalance || 0),
       0
     );
 
-    const totalRevenue = confirmedBookingsList.reduce(
+    const totalRevenue = studentPayingBookings.reduce(
       (acc, b) => acc + (b.finalAmount || 0),
       0
     );

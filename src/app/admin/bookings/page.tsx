@@ -22,6 +22,9 @@ import {
   CreditCard,
   QrCode,
   ExternalLink,
+  UserPlus,
+  Edit3,
+  Trash2,
 } from 'lucide-react';
 
 export default function AdminBookingsPage() {
@@ -39,6 +42,32 @@ export default function AdminBookingsPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [balanceAmount, setBalanceAmount] = useState('');
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Manual Reservation Modal State
+  const [isManualOpen, setIsManualOpen] = useState(false);
+  const [manualName, setManualName] = useState('');
+  const [manualPhone, setManualPhone] = useState('');
+  const [manualEmail, setManualEmail] = useState('');
+  const [manualBusId, setManualBusId] = useState('');
+  const [manualSeat, setManualSeat] = useState('');
+  const [manualIsStaff, setManualIsStaff] = useState(false);
+  const [manualPaid, setManualPaid] = useState(false);
+  const [manualNotes, setManualNotes] = useState('');
+  const [manualSubmitting, setManualSubmitting] = useState(false);
+  const [availableSeatsManual, setAvailableSeatsManual] = useState<string[]>([]);
+
+  // Edit Booking Modal State
+  const [editingBooking, setEditingBooking] = useState<any>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editBusId, setEditBusId] = useState('');
+  const [editSeat, setEditSeat] = useState('');
+  const [editBookingStatus, setEditBookingStatus] = useState('CONFIRMED');
+  const [editPaymentStatus, setEditPaymentStatus] = useState('PENDING');
+  const [editNotes, setEditNotes] = useState('');
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [availableSeatsEdit, setAvailableSeatsEdit] = useState<string[]>([]);
 
   const showFeedback = (type: 'success' | 'error', text: string) => {
     setFeedbackMessage({ type, text });
@@ -103,6 +132,157 @@ export default function AdminBookingsPage() {
     }
   };
 
+  const fetchAvailableSeatsForBus = async (busId: string) => {
+    if (!busId) return [];
+    try {
+      const res = await fetch(`/api/buses/${busId}/seats`);
+      if (res.ok) {
+        const data = await res.json();
+        return (data.seats || [])
+          .filter((s: any) => s.status === 'AVAILABLE')
+          .map((s: any) => s.seatNumber);
+      }
+    } catch (e) {
+      console.error('Error fetching available seats:', e);
+    }
+    return [];
+  };
+
+  const openManualModal = async () => {
+    setManualName('');
+    setManualPhone('');
+    setManualEmail('');
+    const defaultBus = buses[0]?.id || '';
+    setManualBusId(defaultBus);
+    setManualSeat('');
+    setManualIsStaff(false);
+    setManualPaid(false);
+    setManualNotes('');
+    setIsManualOpen(true);
+    if (defaultBus) {
+      const seats = await fetchAvailableSeatsForBus(defaultBus);
+      setAvailableSeatsManual(seats);
+      if (seats.length > 0) setManualSeat(seats[0]);
+    }
+  };
+
+  const handleManualBusChange = async (busId: string) => {
+    setManualBusId(busId);
+    setManualSeat('');
+    const seats = await fetchAvailableSeatsForBus(busId);
+    setAvailableSeatsManual(seats);
+    if (seats.length > 0) setManualSeat(seats[0]);
+  };
+
+  const handleCreateManualBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!manualName.trim() || !manualPhone.trim()) {
+      showFeedback('error', 'Please provide at least a full name and mobile number');
+      return;
+    }
+    setManualSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: manualName.trim(),
+          phone: manualPhone.trim(),
+          email: manualEmail.trim() || undefined,
+          busId: manualBusId || undefined,
+          seatNumber: manualSeat.trim() || undefined,
+          isStaffAllocation: manualIsStaff,
+          paymentStatus: manualPaid ? 'PAID' : 'PENDING',
+          bookingStatus: 'CONFIRMED',
+          notes: manualNotes.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to create manual reservation');
+      showFeedback('success', `Manual booking #${data.booking.bookingId} created! Seat: ${manualSeat || 'Allocated'}`);
+      setIsManualOpen(false);
+      await fetchBookings();
+    } catch (err: any) {
+      showFeedback('error', err.message || 'Error creating reservation');
+    } finally {
+      setManualSubmitting(false);
+    }
+  };
+
+  const openEditModal = async (booking: any) => {
+    setEditingBooking(booking);
+    setEditName(booking.primaryTravellerName || '');
+    setEditPhone(booking.primaryPhone || '');
+    setEditEmail(booking.primaryEmail || '');
+    const currentBusId = booking.busId || buses[0]?.id || '';
+    setEditBusId(currentBusId);
+    const currentSeat = booking.travellers?.[0]?.assignedSeatNumber || '';
+    setEditSeat(currentSeat);
+    setEditBookingStatus(booking.bookingStatus || 'CONFIRMED');
+    setEditPaymentStatus(booking.paymentStatus || 'PENDING');
+    setEditNotes(booking.notes || '');
+
+    const seats = await fetchAvailableSeatsForBus(currentBusId);
+    const mergedSeats = currentSeat && !seats.includes(currentSeat) ? [currentSeat, ...seats] : seats;
+    setAvailableSeatsEdit(mergedSeats);
+  };
+
+  const handleSaveEditBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingBooking) return;
+    setEditSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/bookings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: editingBooking.bookingId,
+          primaryTravellerName: editName.trim(),
+          primaryPhone: editPhone.trim(),
+          primaryEmail: editEmail.trim(),
+          busId: editBusId,
+          seatNumber: editSeat.trim(),
+          bookingStatus: editBookingStatus,
+          paymentStatus: editPaymentStatus,
+          notes: editNotes.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update reservation');
+      showFeedback('success', `Booking #${editingBooking.bookingId} updated successfully`);
+      setEditingBooking(null);
+      await fetchBookings();
+      if (selectedBooking?.bookingId === editingBooking.bookingId && data.booking) {
+        setSelectedBooking(data.booking);
+      }
+    } catch (err: any) {
+      showFeedback('error', err.message || 'Error updating reservation');
+    } finally {
+      setEditSubmitting(false);
+    }
+  };
+
+  const handleDeleteBooking = async (bookingId: string) => {
+    if (!window.confirm(`⚠️ DANGER: Are you sure you want to completely DELETE booking #${bookingId}?\n\nThis will immediately free all assigned bus seats, wipe ticket barcodes, and delete the reservation.`)) {
+      return;
+    }
+    setActionLoading(true);
+    try {
+      const res = await fetch(`/api/admin/bookings?bookingId=${encodeURIComponent(bookingId)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete booking');
+      showFeedback('success', `Booking #${bookingId} deleted & seats released back to available!`);
+      if (selectedBooking?.bookingId === bookingId) setSelectedBooking(null);
+      await fetchBookings();
+    } catch (err: any) {
+      showFeedback('error', err.message || 'Error deleting booking');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header */}
@@ -117,14 +297,24 @@ export default function AdminBookingsPage() {
           </p>
         </div>
 
-        <button
-          onClick={fetchBookings}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 border border-white/10 text-xs font-bold text-stone-300 hover:text-white transition disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh List</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openManualModal}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-stone-950 text-xs font-bold transition shadow-md cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>+ Manual Reservation</span>
+          </button>
+          <button
+            onClick={fetchBookings}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 border border-white/10 text-xs font-bold text-stone-300 hover:text-white transition disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh List</span>
+          </button>
+        </div>
       </div>
 
       {feedbackMessage && (
@@ -348,13 +538,30 @@ export default function AdminBookingsPage() {
                       </span>
                     </td>
                     <td className="p-4 text-right">
-                      <button
-                        onClick={() => setSelectedBooking(b)}
-                        className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs inline-flex items-center gap-1 transition"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Inspect</span>
-                      </button>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => setSelectedBooking(b)}
+                          className="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs inline-flex items-center gap-1 transition cursor-pointer"
+                          title="View complete booking details & tickets"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Inspect</span>
+                        </button>
+                        <button
+                          onClick={() => openEditModal(b)}
+                          className="p-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-800/40 text-amber-300 hover:text-white transition cursor-pointer"
+                          title="Edit traveller details, seat, or status"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteBooking(b.bookingId)}
+                          className="p-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/40 text-rose-300 hover:text-white transition cursor-pointer"
+                          title="Delete booking & release seats"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -605,7 +812,15 @@ export default function AdminBookingsPage() {
             {/* Booking Status Controls */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/10">
               <span className="text-xs text-stone-400">Booking Administrative Actions:</span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openEditModal(selectedBooking)}
+                  className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit Booking</span>
+                </button>
                 {selectedBooking.bookingStatus !== 'CONFIRMED' && (
                   <button
                     disabled={actionLoading}
@@ -615,7 +830,7 @@ export default function AdminBookingsPage() {
                         paymentStatus: 'PAID',
                       })
                     }
-                    className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
                   >
                     Confirm Booking
                   </button>
@@ -632,13 +847,343 @@ export default function AdminBookingsPage() {
                         handleUpdateBooking(selectedBooking.bookingId, { bookingStatus: 'CANCELLED' });
                       }
                     }}
-                    className="px-4 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-bold transition disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-300 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
                   >
                     Cancel Booking
                   </button>
                 )}
+                <button
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() => handleDeleteBooking(selectedBooking.bookingId)}
+                  className="px-3 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-bold transition disabled:opacity-50 flex items-center gap-1 cursor-pointer"
+                  title="Permanently delete booking and release seats"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
+                </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* MANUAL SEAT RESERVATION MODAL                            */}
+      {/* ======================================================== */}
+      {isManualOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-stone-950 rounded-3xl border border-stone-800 max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-xl bg-orange-950 text-orange-400 border border-orange-800/40">
+                  <UserPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-white">Manual Seat Reservation</h3>
+                  <p className="text-[11px] text-stone-400">Allocate coach seats for student or staff directly</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsManualOpen(false)}
+                className="text-stone-400 hover:text-white p-1 rounded-lg hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateManualBooking} className="space-y-3.5 text-xs">
+              <div className="space-y-1">
+                <label className="font-bold text-stone-300 block">Traveller Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={manualName}
+                  onChange={(e) => setManualName(e.target.value)}
+                  placeholder="e.g. Rahul Sharma"
+                  className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Mobile Number *</label>
+                  <input
+                    type="tel"
+                    required
+                    maxLength={10}
+                    value={manualPhone}
+                    onChange={(e) => setManualPhone(e.target.value.replace(/\D/g, ''))}
+                    placeholder="10-digit mobile"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white font-mono focus:border-orange-500 focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Email Address (Optional)</label>
+                  <input
+                    type="email"
+                    value={manualEmail}
+                    onChange={(e) => setManualEmail(e.target.value)}
+                    placeholder="student@gla.ac.in"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-orange-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Coach / Bus</label>
+                  <select
+                    value={manualBusId}
+                    onChange={(e) => handleManualBusChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-orange-500 focus:outline-none"
+                  >
+                    {buses.map((bus) => (
+                      <option key={bus.id} value={bus.id}>
+                        {bus.busNumber} ({bus.name || 'Tourist Coach'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Seat Number</label>
+                  {availableSeatsManual.length > 0 ? (
+                    <select
+                      value={manualSeat}
+                      onChange={(e) => setManualSeat(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white font-mono font-bold focus:border-orange-500 focus:outline-none"
+                    >
+                      <option value="">-- Choose Available Seat --</option>
+                      {availableSeatsManual.map((s) => (
+                        <option key={s} value={s}>
+                          Seat {s} (Available)
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={manualSeat}
+                      onChange={(e) => setManualSeat(e.target.value)}
+                      placeholder="e.g. L3 or R4"
+                      className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white font-mono uppercase focus:border-orange-500 focus:outline-none"
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-stone-900/80 border border-white/10 space-y-2">
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={manualIsStaff}
+                    onChange={(e) => setManualIsStaff(e.target.checked)}
+                    className="mt-0.5 rounded border-white/20 bg-stone-950 text-orange-500 focus:ring-orange-500"
+                  />
+                  <div className="text-[11px] leading-tight">
+                    <span className="font-bold text-orange-400 block">Staff / Admin Free Allocation</span>
+                    <span className="text-stone-400">Do not count money in total revenue & financial collection</span>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-2.5 cursor-pointer pt-1 border-t border-white/5">
+                  <input
+                    type="checkbox"
+                    checked={manualPaid}
+                    onChange={(e) => setManualPaid(e.target.checked)}
+                    className="mt-0.5 rounded border-white/20 bg-stone-950 text-emerald-500 focus:ring-emerald-500"
+                  />
+                  <div className="text-[11px] leading-tight">
+                    <span className="font-bold text-emerald-400 block">Mark Advance Deposit (₹1,000) as Paid</span>
+                    <span className="text-stone-400">Creates confirmed reservation pass instantly</span>
+                  </div>
+                </label>
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-stone-300 block">Allocation Notes</label>
+                <input
+                  type="text"
+                  value={manualNotes}
+                  onChange={(e) => setManualNotes(e.target.value)}
+                  placeholder="e.g. Cash collected in campus / Staff lead"
+                  className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-white/10 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsManualOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-white/10 text-stone-300 text-xs font-bold hover:bg-stone-900"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={manualSubmitting || !manualName || !manualPhone}
+                  className="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-stone-950 text-xs font-bold shadow transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  {manualSubmitting ? 'Reserving Seat…' : 'Create & Assign Seat'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* EDIT RESERVATION MODAL                                   */}
+      {/* ======================================================== */}
+      {editingBooking && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-stone-950 rounded-3xl border border-stone-800 max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-xl bg-amber-950 text-amber-400 border border-amber-800/40">
+                  <Edit3 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-white">Edit Reservation #{editingBooking.bookingId}</h3>
+                  <p className="text-[11px] text-stone-400">Modify traveller name, contact, swap seat, or change coach</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingBooking(null)}
+                className="text-stone-400 hover:text-white p-1 rounded-lg hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditBooking} className="space-y-3.5 text-xs">
+              <div className="space-y-1">
+                <label className="font-bold text-stone-300 block">Lead Traveller Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Mobile Number</label>
+                  <input
+                    type="tel"
+                    required
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white font-mono focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Email</label>
+                  <input
+                    type="email"
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Assigned Coach</label>
+                  <select
+                    value={editBusId}
+                    onChange={async (e) => {
+                      const newB = e.target.value;
+                      setEditBusId(newB);
+                      const seats = await fetchAvailableSeatsForBus(newB);
+                      setAvailableSeatsEdit(seats);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-amber-500 focus:outline-none"
+                  >
+                    {buses.map((bus) => (
+                      <option key={bus.id} value={bus.id}>
+                        {bus.busNumber}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Swap / Assign Seat</label>
+                  <select
+                    value={editSeat}
+                    onChange={(e) => setEditSeat(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white font-mono font-bold focus:border-amber-500 focus:outline-none"
+                  >
+                    <option value="">Keep current seat</option>
+                    {availableSeatsEdit.map((s) => (
+                      <option key={s} value={s}>
+                        Seat {s} {s === editingBooking.travellers?.[0]?.assignedSeatNumber ? '(Current)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Booking Status</label>
+                  <select
+                    value={editBookingStatus}
+                    onChange={(e) => setEditBookingStatus(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-amber-500 focus:outline-none"
+                  >
+                    <option value="CONFIRMED">CONFIRMED</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="CANCELLED">CANCELLED</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-stone-300 block">Payment Status</label>
+                  <select
+                    value={editPaymentStatus}
+                    onChange={(e) => setEditPaymentStatus(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-amber-500 focus:outline-none"
+                  >
+                    <option value="PAID">PAID (Full)</option>
+                    <option value="PENDING">PENDING (Deposit/Balance)</option>
+                    <option value="FAILED">FAILED</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-stone-300 block">Booking Notes</label>
+                <input
+                  type="text"
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  placeholder="Notes, coupon tags, or reason for edit"
+                  className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-white focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-white/10 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingBooking(null)}
+                  className="px-4 py-2 rounded-xl border border-white/10 text-stone-300 text-xs font-bold hover:bg-stone-900"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editSubmitting}
+                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold shadow transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  {editSubmitting ? 'Saving Changes…' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
