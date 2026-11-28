@@ -17,6 +17,11 @@ interface RegisteredUser {
   createdAt: string;
   updatedAt: string;
   _count: { bookings: number };
+  coupleId?: string | null;
+  couplePartnerName?: string | null;
+  couplePartnerPhone?: string | null;
+  coupleSeat?: string | null;
+  bookingId?: string | null;
 }
 
 const formatDate = (value: string) => new Intl.DateTimeFormat('en-IN', {
@@ -396,6 +401,19 @@ export default function AdminUsersPage() {
                     <div className="min-w-0">
                       <p className="truncate font-bold text-white">{user.name || 'Name not provided'}</p>
                       <p className="truncate text-[10px] text-stone-400 font-mono">ID: {user.id.slice(0, 8)}…</p>
+                      {user.coupleId && (
+                        <div className="mt-1 flex flex-col gap-0.5">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-pink-950/90 border border-pink-500/40 text-[9px] font-bold text-pink-300 font-mono w-fit">
+                            <span>💑 COUPLE ID:</span>
+                            <span className="text-white font-black">{user.coupleId}</span>
+                          </span>
+                          {user.couplePartnerName && (
+                            <span className="text-[10px] text-pink-300/80 font-medium">
+                              Pair: {user.couplePartnerName} {user.coupleSeat ? `• Coach 01 (${user.coupleSeat})` : ''}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -418,7 +436,9 @@ export default function AdminUsersPage() {
                         </a>
                         <a
                           href={`https://wa.me/91${user.phone.replace(/[^0-9]/g, '').slice(-10)}?text=${encodeURIComponent(
-                            `Hi ${user.name || 'there'}! Saw your registration for the Himalayan Escape Manali trip. How can we help you plan your journey?`
+                            user.coupleId
+                              ? `Hi ${user.name || 'there'}! Warm greetings from Himalayan Escape. Your Couple ID is ${user.coupleId} for the Mathura → Kasol → Manali → Mathura trip. We have reserved adjacent seats for you and ${user.couplePartnerName || 'your partner'}!`
+                              : `Hi ${user.name || 'there'}! Saw your registration for the Himalayan Escape Manali trip. How can we help you plan your journey?`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -440,7 +460,11 @@ export default function AdminUsersPage() {
                   </p>
 
                   <div>
-                    {user._count.bookings > 0 ? (
+                    {user.coupleId ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-950 text-pink-300 border border-pink-500/40 text-[10px] font-bold shadow-sm">
+                        <span>💑 Couple ({user.coupleSeat ? `Seat ${user.coupleSeat}` : 'Confirmed'})</span>
+                      </span>
+                    ) : user._count.bookings > 0 ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
                         <Check className="w-2.5 h-2.5" /> Booked ({user._count.bookings})
                       </span>

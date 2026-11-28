@@ -66,9 +66,84 @@ export async function GET(request: NextRequest) {
       }),
     ]);
 
+    const userPhones = users.map((u) => u.phone?.replace(/[^0-9]/g, '').slice(-10)).filter(Boolean) as string[];
+
+    // Fetch related bookings to detect couple linking and bookings
+    const relatedBookings = await db.booking.findMany({
+      where: {
+        OR: [
+          { userId: { in: users.map((u) => u.id) } },
+          { primaryPhone: { in: userPhones } },
+          { travellers: { some: { phone: { in: userPhones } } } },
+        ],
+      },
+      include: {
+        travellers: {
+          select: {
+            fullName: true,
+            phone: true,
+            assignedSeatNumber: true,
+            assignedBusNumber: true,
+          },
+        },
+      },
+    });
+
     const formattedUsers = users.map((u) => {
+      const cleanPhone = u.phone ? u.phone.replace(/[^0-9]/g, '').slice(-10) : '';
       const resolvedPhone = u.phone || u.bookings?.[0]?.primaryPhone || null;
       const isSystemPhoneEmail = u.email?.includes('@phone.himalayaescape.invalid');
+
+      // Find booking for this user
+      const userBooking = relatedBookings.find(
+        (b) =>
+          b.userId === u.id ||
+          (cleanPhone && b.primaryPhone.includes(cleanPhone)) ||
+          b.travellers.some((t) => cleanPhone && t.phone.includes(cleanPhone))
+      );
+
+      let coupleId: string | null = null;
+      let couplePartnerName: string | null = null;
+      let couplePartnerPhone: string | null = null;
+      let coupleSeat: string | null = null;
+      let bookingId: string | null = null;
+
+      if (userBooking) {
+        bookingId = userBooking.bookingId;
+        const notes = userBooking.notes || '';
+        const isCoupleBooking =
+          notes.includes('COUPLE ID:') ||
+          notes.toLowerCase().includes('couple') ||
+          notes.toLowerCase().includes('duo') ||
+          userBooking.travellersCount === 2;
+
+        if (isCoupleBooking) {
+          const match = notes.match(/COUPLE ID:\s*([A-Za-z0-9_-]+)/i);
+          coupleId = match ? match[1] : `CPL-${userBooking.bookingId.replace(/[^A-Za-z0-9]/g, '')}`;
+
+          // Find this user's traveller row and partner's traveller row
+          const myTraveller = userBooking.travellers.find(
+            (t) =>
+              (cleanPhone && t.phone.includes(cleanPhone)) ||
+              (u.name && t.fullName.toLowerCase().includes(u.name.toLowerCase()))
+          );
+          const partnerTraveller = userBooking.travellers.find((t) => t !== myTraveller);
+
+          if (myTraveller) {
+            coupleSeat = myTraveller.assignedSeatNumber || null;
+          }
+          if (partnerTraveller) {
+            couplePartnerName = partnerTraveller.fullName;
+            couplePartnerPhone = partnerTraveller.phone;
+          } else if (userBooking.primaryTravellerName && userBooking.primaryTravellerName !== u.name) {
+            couplePartnerName = userBooking.primaryTravellerName;
+            couplePartnerPhone = userBooking.primaryPhone;
+          }
+        }
+      }
+
+      const totalBookings = Math.max(u._count.bookings, userBooking ? 1 : 0);
+
       return {
         id: u.id,
         name: u.name,
@@ -78,7 +153,12 @@ export async function GET(request: NextRequest) {
         role: u.role,
         createdAt: u.createdAt,
         updatedAt: u.updatedAt,
-        _count: u._count,
+        _count: { bookings: totalBookings },
+        coupleId,
+        couplePartnerName,
+        couplePartnerPhone,
+        coupleSeat,
+        bookingId,
       };
     });
 
