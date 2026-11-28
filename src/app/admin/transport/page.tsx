@@ -343,7 +343,7 @@ export default function AdminTransportPage() {
               <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-white/5 space-y-2 text-xs text-stone-300">
                 <div className="flex justify-between">
                   <span className="text-stone-400">Route:</span>
-                  <span className="font-semibold text-white">Mathura (NH-2) → Manali → Kasol → Return</span>
+                  <span className="font-semibold text-white">Mathura (NH-2) → Kasol → Manali → Return</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-stone-400">Passenger Capacity:</span>

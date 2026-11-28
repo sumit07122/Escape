@@ -205,7 +205,7 @@ export default function DigitalTicketPage({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 text-xs">
             <div>
               <span className="text-[10px] text-stone-300 uppercase block font-semibold">ROUTE</span>
-              <span className="font-bold text-white">MATHURA → MANALI × KASOL</span>
+              <span className="font-bold text-white">MATHURA → KASOL × MANALI</span>
             </div>
             <div>
               <span className="text-[10px] text-stone-300 uppercase block font-semibold">DURATION</span>

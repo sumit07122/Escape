@@ -262,13 +262,86 @@ export async function POST(request: NextRequest) {
       }, { status: 401 });
     }
 
-    // 8. Create booking record in database
+    // 8. Safely resolve/verify user in db to avoid Booking_userId_fkey constraint violation
+    let resolvedUserId: string | null = null;
+    if (customerUser?.id) {
+      const existingUser = await db.user.findUnique({ where: { id: customerUser.id } });
+      if (existingUser) {
+        resolvedUserId = existingUser.id;
+      } else {
+        const fallbackUser = await db.user.findFirst({
+          where: {
+            OR: [
+              customerUser.phone ? { phone: customerUser.phone } : undefined,
+              customerUser.email ? { email: customerUser.email } : undefined,
+              primaryTraveller.phone ? { phone: primaryTraveller.phone } : undefined,
+              primaryTraveller.email ? { email: primaryTraveller.email } : undefined,
+            ].filter(Boolean) as any[],
+          },
+        });
+        if (fallbackUser) {
+          resolvedUserId = fallbackUser.id;
+        } else {
+          try {
+            const newUser = await db.user.create({
+              data: {
+                id: customerUser.id,
+                name: customerUser.name || primaryTraveller.fullName || 'Lead Traveller',
+                email: customerUser.email || primaryTraveller.email || `${customerUser.phone || primaryTraveller.phone || Date.now()}@phone.himalayaescape.invalid`,
+                phone: customerUser.phone || primaryTraveller.phone || null,
+                role: 'STUDENT',
+              },
+            });
+            resolvedUserId = newUser.id;
+          } catch {
+            const retryUser = await db.user.findFirst({
+              where: {
+                OR: [
+                  customerUser.email ? { email: customerUser.email } : undefined,
+                  customerUser.phone ? { phone: customerUser.phone } : undefined,
+                ].filter(Boolean) as any[],
+              },
+            });
+            resolvedUserId = retryUser ? retryUser.id : null;
+          }
+        }
+      }
+    }
+
+    // Auto-register Partner 2 / additional travellers in db.user for complete lead & account tracking
+    if (travellers.length >= 2 && travellers[1]?.fullName) {
+      const p2 = travellers[1];
+      try {
+        const existingP2 = await db.user.findFirst({
+          where: {
+            OR: [
+              p2.phone ? { phone: p2.phone } : undefined,
+              p2.email ? { email: p2.email } : undefined,
+            ].filter(Boolean) as any[],
+          },
+        });
+        if (!existingP2) {
+          await db.user.create({
+            data: {
+              name: p2.fullName,
+              phone: p2.phone || null,
+              email: p2.email || `${p2.phone || Date.now()}@phone.himalayaescape.invalid`,
+              role: 'STUDENT',
+            },
+          });
+        }
+      } catch (err) {
+        console.warn('Partner 2 auto-registration notice:', err);
+      }
+    }
+
+    // Create booking record in database
     const booking = await db.booking.create({
       data: {
         bookingId,
         tripId: trip.id,
         packageId: selectedPackage.id,
-        userId: customerUser.id,
+        userId: resolvedUserId,
         primaryTravellerName: primaryTraveller.fullName || customerUser.name || 'Primary Traveller',
         primaryEmail: primaryTraveller.email || customerUser.email || `${customerUser.phone}@phone.himalayaescape.invalid`,
         primaryPhone: primaryTraveller.phone || customerUser.phone || '0000000000',

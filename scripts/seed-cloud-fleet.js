@@ -185,7 +185,7 @@ async function seedCloudDatabase() {
 
   // 4. Primary Trip (Manali × Kasol)
   const inclusions = JSON.stringify([
-    "Roundtrip Luxury 2x2 AC Tourist Bus transport from Near GLA Main Gate, Mathura to Manali, Kasol & back",
+    "Roundtrip Luxury 2x2 AC Tourist Bus transport from Near GLA Main Gate, Mathura to Kasol, Manali & back",
     "2 Nights accommodation in 3-star resort in Manali",
     "2 Nights accommodation in premium riverside resort/camp in Kasol",
     "Configured meals: Daily Breakfast & Dinner at hotels as specified in itinerary",
@@ -400,7 +400,7 @@ async function seedCloudDatabase() {
           driverPhone: '7017936338',
           conductorName: busDef.conductorName || 'Conductor',
           conductorPhone: '9368287947',
-          route: 'Near GLA Main Gate Mathura -> Manali -> Kasol -> Mathura',
+          route: 'Near GLA Main Gate Mathura -> Kasol -> Manali -> Mathura',
           status: 'READY',
         },
       });

@@ -97,6 +97,7 @@ export default function Navbar() {
     { name: 'Itinerary', href: '/itinerary' },
     { name: 'Gallery', href: '/gallery' },
     { name: 'Pricing', href: '/pricing' },
+    { name: '🎮 Bus Games', href: '/games' },
     { name: 'My Bookings', href: '/my-bookings' },
   ];
 

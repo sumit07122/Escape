@@ -92,7 +92,7 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-medium uppercase tracking-[0.12em] text-white/75 sm:text-xs">
               <span>6 days</span><span className="h-1 w-1 rounded-full bg-[#f0b588]" />
               <span>5 nights</span><span className="h-1 w-1 rounded-full bg-[#f0b588]" />
-              <span>Manali to Kasol</span>
+              <span>Kasol to Manali</span>
             </div>
           </div>
 
@@ -478,7 +478,7 @@ export default async function HomePage() {
                 From the snowy heights of Solang Valley and the engineering marvel of the Atal Tunnel to the mystical cedar forests and riverside cafés of Kasol and the spiritual hot springs of Manikaran Sahib, every day offers a balance of curated group exploration and independent freedom.
               </p>
               <p className="text-sm font-medium text-[#163C32]">
-                Pickup & Reporting: {tripConfig.pickupLocation} ({tripConfig.reportingTime}) → Manali → Solang Valley → Atal Tunnel → Sissu → Kasol → Manikaran Sahib
+                Pickup & Reporting: {tripConfig.pickupLocation} ({tripConfig.reportingTime}) → Kasol (Riverside Camping & Manikaran) → Manali → Solang Valley → Atal Tunnel → Return to Mathura
               </p>
             </div>
           </div>
@@ -580,7 +580,7 @@ export default async function HomePage() {
                 <h3 className="font-bold text-base text-[#171918]">Round-trip AC coach travel</h3>
               </div>
               <p className="text-xs text-[#646864] pl-7.5 leading-relaxed">
-                Round-trip road journey from Mathura (NH-2) to Manali, Solang Valley, Kasol, and return.
+                Round-trip road journey from Mathura (NH-2) to Kasol, Manali, Solang Valley, and return.
               </p>
             </div>
 

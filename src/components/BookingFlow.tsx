@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   User, CheckCircle2, ArrowRight,
   Loader2, AlertCircle, UserCheck, Sparkles, ShieldCheck,
-  ChevronDown, ChevronUp, Users, Bus, Clock
+  ChevronDown, ChevronUp, Users, Bus, Clock, Heart, X
 } from 'lucide-react';
 import BusSeatMap from './BusSeatMap';
 import GoogleContactsImportModal from '@/components/booking/GoogleContactsImportModal';
@@ -55,8 +55,32 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
   const [userSession, setUserSession] = useState<UserSession | null>(initialUser || null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(false);
 
-  // Step 1: Travellers Count
+  // Step 1: Travellers Count & Expedition Pass Type
   const [travellersCount, setTravellersCount] = useState<number>(1);
+  const [isCoupleMode, setIsCoupleMode] = useState<boolean>(false);
+  const [showPassModal, setShowPassModal] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return !sessionStorage.getItem('dismissed_pass_type');
+    }
+    return false;
+  });
+
+  const handleSelectPassType = (type: 'solo' | 'couple' | 'squad') => {
+    if (type === 'solo') {
+      setIsCoupleMode(false);
+      setTravellersCount(1);
+    } else if (type === 'couple') {
+      setIsCoupleMode(true);
+      setTravellersCount(2);
+    } else {
+      setIsCoupleMode(false);
+      setTravellersCount(5);
+    }
+    setShowPassModal(false);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('dismissed_pass_type', 'true');
+    }
+  };
 
   // Step 2: Passenger Details
   const [travellers, setTravellers] = useState<TravellerInput[]>([
@@ -684,8 +708,11 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => setTravellersCount(1)}
-                className={`py-2 px-2.5 rounded-xl text-xs font-semibold transition-all border ${travellersCount === 1
+                onClick={() => {
+                  setIsCoupleMode(false);
+                  setTravellersCount(1);
+                }}
+                className={`py-2 px-2.5 rounded-xl text-xs font-semibold transition-all border ${travellersCount === 1 && !isCoupleMode
                   ? 'bg-[#163C32] text-white border-[#163C32] shadow-sm'
                   : 'bg-white text-[#171918] border-[#D8D2C4] hover:bg-stone-50'
                   }`}
@@ -695,18 +722,27 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
               </button>
               <button
                 type="button"
-                onClick={() => setTravellersCount(2)}
-                className={`py-2 px-2.5 rounded-xl text-xs font-semibold transition-all border relative ${travellersCount === 2
+                onClick={() => {
+                  setIsCoupleMode(true);
+                  setTravellersCount(2);
+                }}
+                className={`py-2 px-2.5 rounded-xl text-xs font-semibold transition-all border relative ${travellersCount === 2 || isCoupleMode
                   ? 'bg-[#163C32] text-white border-[#163C32] shadow-sm'
                   : 'bg-white text-[#171918] border-[#D8D2C4] hover:bg-stone-50'
                   }`}
               >
-                <span className="block text-[11px] font-medium uppercase tracking-wider text-inherit/80">Duo (2)</span>
+                <span className="absolute -top-2 right-1.5 px-1.5 py-0.5 rounded-full bg-[#d87945] text-white text-[8px] font-bold uppercase tracking-wider shadow-xs">
+                  ADJACENT
+                </span>
+                <span className="block text-[11px] font-medium uppercase tracking-wider text-inherit/80">Couple / Duo</span>
                 <span className="text-xs font-bold tabular-nums">₹12,398</span>
               </button>
               <button
                 type="button"
-                onClick={() => setTravellersCount(5)}
+                onClick={() => {
+                  setIsCoupleMode(false);
+                  setTravellersCount(5);
+                }}
                 className={`py-2 px-2.5 rounded-xl text-xs font-semibold transition-all border relative ${travellersCount >= 5
                   ? 'bg-[#163C32] text-white border-[#163C32] shadow-sm'
                   : 'bg-white text-[#171918] border-[#D8D2C4] hover:bg-stone-50'
@@ -719,6 +755,19 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                 <span className="text-xs font-bold tabular-nums">₹30,395</span>
               </button>
             </div>
+
+            {/* Couple / Duo Active Badge */}
+            {(isCoupleMode || travellersCount === 2) && (
+              <div className="p-3 rounded-xl bg-[#d87945]/10 border border-[#d87945]/30 text-left text-xs text-[#171918] space-y-1 animate-in fade-in">
+                <div className="flex items-center gap-1.5 font-bold text-[#d87945]">
+                  <Heart className="w-3.5 h-3.5 fill-[#d87945]" />
+                  <span>Couple / Duo Pass Active</span>
+                </div>
+                <p className="text-[11px] text-[#646864]">
+                  Guaranteed 2 adjacent seats together on coach. Details for both travellers will be registered on the next step.
+                </p>
+              </div>
+            )}
 
             <div className="flex items-center justify-between pt-1">
               <button
@@ -884,12 +933,29 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
             </div>
           )}
 
+          {/* Couple / Duo Expedition Registration Banner */}
+          {(isCoupleMode || travellersCount === 2) && (
+            <div className="p-4 rounded-2xl bg-[#d87945]/10 border border-[#d87945]/30 flex items-start gap-3 animate-in fade-in">
+              <div className="w-8 h-8 rounded-xl bg-[#d87945] text-white flex items-center justify-center shrink-0">
+                <Heart className="w-4 h-4 fill-white" />
+              </div>
+              <div className="text-xs">
+                <span className="font-bold text-[#d87945] uppercase tracking-wider block text-[11px]">
+                  Couple / Duo Registration Active
+                </span>
+                <p className="text-[#171918] font-medium mt-0.5">
+                  Both partners will be registered in the expedition database with their own verified QR boarding passes, SMS alerts, and WhatsApp departure updates.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Lead Traveller Card */}
           <div className="p-4 sm:p-5 rounded-2xl bg-[#F7F5EF] border border-[#D8D2C4] space-y-4">
             <div className="flex items-center justify-between border-b border-[#D8D2C4] pb-2">
               <span className="text-xs font-black text-[#163C32] uppercase tracking-wider flex items-center gap-1.5">
                 <span className="w-5 h-5 rounded-full bg-[#163C32] text-white flex items-center justify-center text-[10px]">1</span>
-                <span>Lead Traveller (Primary Contact)</span>
+                <span>{(isCoupleMode || travellersCount === 2) ? 'Partner 1 (Lead Explorer)' : 'Lead Traveller (Primary Contact)'}</span>
               </span>
               <span className="text-[10px] font-bold text-[#D87945] uppercase tracking-wider">Receives QR Ticket</span>
             </div>
@@ -1083,7 +1149,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                         <span className="w-5 h-5 rounded-full bg-[#E7E2D8] text-[#163C32] flex items-center justify-center text-[10px] font-bold">
                           {idx + 1}
                         </span>
-                        <span>Traveller #{idx + 1}</span>
+                        <span>{(isCoupleMode || travellersCount === 2) && idx === 1 ? 'Partner 2 (Duo Companion)' : `Traveller #${idx + 1}`}</span>
                       </span>
                       <button
                         type="button"
@@ -1312,7 +1378,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
           <div className="p-5 sm:p-6 rounded-2xl bg-[#F7F5EF] border border-[#D8D2C4] space-y-3.5 text-xs">
             <div className="border-b border-[#D8D2C4] pb-2.5">
               <span className="text-[10px] font-bold text-[#646864] uppercase tracking-wider block">EXPEDITION</span>
-              <p className="text-sm font-black text-[#171918]">Mathura → Manali → Kasol → Mathura</p>
+              <p className="text-sm font-black text-[#171918]">Mathura → Kasol → Manali → Mathura</p>
               <p className="text-[11px] text-[#646864]">6 Days / 5 Nights • Luxury AC Tourist Coach</p>
             </div>
 
@@ -1582,6 +1648,97 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
           onSuccess={handleUpiPaymentSuccess}
           onClose={() => setActiveUpiOrder(null)}
         />
+      )}
+
+      {/* Expedition Pass Type Choice Modal */}
+      {showPassModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#D8D2C4] space-y-5 text-center relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowPassModal(false);
+                if (typeof window !== 'undefined') sessionStorage.setItem('dismissed_pass_type', 'true');
+              }}
+              className="absolute top-4 right-4 p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors"
+              aria-label="Close pass selection"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl bg-[#163C32]/10 text-[#163C32] flex items-center justify-center mx-auto">
+              <Bus className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-1">
+              <span className="text-[10px] font-bold text-[#D87945] uppercase tracking-widest">
+                Expedition Setup
+              </span>
+              <h3 className="text-xl sm:text-2xl font-black text-[#171918]">
+                How are you travelling?
+              </h3>
+              <p className="text-xs text-[#646864]">
+                Choose your expedition pass type for automatic seat clustering and student discounts.
+              </p>
+            </div>
+
+            <div className="space-y-2.5 text-left">
+              {/* Solo */}
+              <button
+                type="button"
+                onClick={() => handleSelectPassType('solo')}
+                className="w-full p-4 rounded-2xl border border-[#D8D2C4] hover:border-[#163C32] bg-[#F7F5EF]/60 hover:bg-[#F7F5EF] transition-all flex items-center gap-3.5 group cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-xl bg-white border border-[#D8D2C4] flex items-center justify-center text-[#163C32] font-bold text-sm shrink-0 group-hover:scale-105 transition-transform">
+                  <User className="w-5 h-5" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm text-[#171918]">Solo Explorer</span>
+                    <span className="text-xs font-bold text-[#163C32]">₹6,199</span>
+                  </div>
+                  <p className="text-[11px] text-[#646864]">Single seat reservation with window or aisle preference.</p>
+                </div>
+              </button>
+
+              {/* Couple / Duo */}
+              <button
+                type="button"
+                onClick={() => handleSelectPassType('couple')}
+                className="w-full p-4 rounded-2xl border-2 border-[#d87945] bg-[#d87945]/5 hover:bg-[#d87945]/10 transition-all flex items-center gap-3.5 group shadow-xs cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#d87945] text-white flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform">
+                  <Heart className="w-5 h-5 fill-white" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm text-[#171918]">Couple / Duo Pass (2 Seats)</span>
+                    <span className="text-xs font-bold text-[#d87945]">₹12,398</span>
+                  </div>
+                  <p className="text-[11px] text-[#646864]">Guaranteed adjacent 2-seat pairing & double passenger registration.</p>
+                </div>
+              </button>
+
+              {/* Squad */}
+              <button
+                type="button"
+                onClick={() => handleSelectPassType('squad')}
+                className="w-full p-4 rounded-2xl border border-[#D8D2C4] hover:border-[#163C32] bg-[#F7F5EF]/60 hover:bg-[#F7F5EF] transition-all flex items-center gap-3.5 group cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-xl bg-white border border-[#D8D2C4] flex items-center justify-center text-emerald-700 font-bold text-sm shrink-0 group-hover:scale-105 transition-transform">
+                  <Users className="w-5 h-5" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm text-[#171918]">Campus Squad (5+)</span>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">₹600 OFF</span>
+                  </div>
+                  <p className="text-[11px] text-[#646864]">Group discount applied instantly + adjacent row locking.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

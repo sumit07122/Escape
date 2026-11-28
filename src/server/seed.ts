@@ -173,7 +173,7 @@ async function main() {
           driverPhone: '7017936338',
           conductorName: busDef.conductorName || 'Conductor',
           conductorPhone: '9368287947',
-          route: 'GLA University -> Manali -> Kasol -> GLA University',
+          route: 'GLA University -> Kasol -> Manali -> GLA University',
           status: 'READY',
         },
       });
