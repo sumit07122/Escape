@@ -219,7 +219,7 @@ export default function UpiPaymentModal({
                 </span>
               </div>
               <p className="text-[11px] text-[#646864] mt-1 font-medium">
-                Remaining balance ₹5,199/person payable before boarding at GLA Mathura.
+                Remaining balance ₹5,200/person payable before boarding at GLA University, Mathura.
               </p>
             </div>
 

@@ -98,7 +98,7 @@ export default function VerifyTicketPage({
 
           <div className="text-xs text-zinc-400 flex items-center justify-center gap-1.5">
             <MapPin className="w-4 h-4 text-orange-400 shrink-0" />
-            <span>Boarding Location: Mathura NH-2 Departure Bay</span>
+            <span>Boarding Location: GLA University, Mathura</span>
           </div>
         </div>
       )}

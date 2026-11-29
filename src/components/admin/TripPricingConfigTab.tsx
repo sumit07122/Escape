@@ -83,12 +83,12 @@ export default function TripPricingConfigTab() {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  const standardPrice = Number(config.packagePrice) || 6199;
+  const standardPrice = Number(config.packagePrice) || 6200;
   const depositPrice = Number(config.depositPrice) || 1000;
-  const groupDiscountTotal = Number(config.groupDiscountAmount) || 600;
-  const groupThreshold = Number(config.groupSizeThreshold) || 5;
+  const groupDiscountTotal = Number(config.groupDiscountAmount) || 0;
+  const groupThreshold = Number(config.groupSizeThreshold) || 9999;
   const soloGateBalance = Math.max(0, standardPrice - depositPrice);
-  const fivePaxTotal = (5 * standardPrice) - groupDiscountTotal;
+  const fivePaxTotal = 5 * standardPrice;
   const fivePaxBalance = Math.max(0, fivePaxTotal - (5 * depositPrice));
 
   const handleSave = async (e: React.FormEvent) => {
@@ -426,7 +426,7 @@ export default function TripPricingConfigTab() {
                 onChange={(e) => setConfig({ ...config, packagePrice: Number(e.target.value) })}
                 className="w-full px-4 py-3 rounded-xl bg-stone-950 border border-white/20 text-white font-mono font-bold text-sm focus:border-amber-400 focus:outline-none"
               />
-              <span className="text-[10px] text-stone-500 block">Flat package rate (₹6,199)</span>
+              <span className="text-[10px] text-stone-500 block">Flat package rate (₹6,200)</span>
             </div>
 
             {/* Group Discount Total */}
@@ -439,11 +439,11 @@ export default function TripPricingConfigTab() {
                 required
                 min={0}
                 max={10000}
-                value={config.groupDiscountAmount ?? 600}
+                value={config.groupDiscountAmount ?? 0}
                 onChange={(e) => setConfig({ ...config, groupDiscountAmount: Number(e.target.value) })}
                 className="w-full px-4 py-3 rounded-xl bg-stone-950 border border-emerald-500/40 text-emerald-400 font-mono font-bold text-sm focus:border-emerald-400 focus:outline-none"
               />
-              <span className="text-[10px] text-emerald-500/80 block">Applied once to total booking for 5+ travellers (₹600)</span>
+              <span className="text-[10px] text-emerald-500/80 block">Disabled for 2026 (Flat ₹6,200 everywhere)</span>
             </div>
 
             {/* Group Size Threshold */}
@@ -670,11 +670,11 @@ export default function TripPricingConfigTab() {
                     emergencyHelplines: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
                   })
                 }
-                placeholder="6398412828, 8126854850"
+                placeholder="7668972054, 6398412828"
                 className="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-white/20 text-white font-mono text-xs focus:border-amber-400 focus:outline-none"
               />
               <span className="text-[10px] text-stone-500 block">
-                Primary WhatsApp & call emergency lines: 6398412828, 8126854850
+                Primary WhatsApp & call emergency lines: 7668972054, 6398412828
               </span>
             </div>
           </div>
@@ -711,7 +711,7 @@ export default function TripPricingConfigTab() {
               rows={2}
               value={config.announcementBanner || ''}
               onChange={(e) => setConfig({ ...config, announcementBanner: e.target.value })}
-              placeholder="e.g. Reporting time updated: Buses will depart from NH-2 gate at 8:00 PM sharp. Bring valid student ID cards."
+              placeholder="e.g. Reporting time update: Reporting at GLA University from 12:00 PM; departure at 1:30 PM sharp."
               className="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-white/20 text-white text-xs focus:border-amber-400 focus:outline-none"
             />
             <span className="text-[10px] text-stone-500 block">

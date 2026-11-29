@@ -520,7 +520,7 @@ export default function AdminUsersPage() {
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-950 text-pink-300 border border-pink-500/40 text-[10px] font-bold shadow-sm">
                         <span>💑 Couple ({user.coupleSeat ? `Seat ${user.coupleSeat}` : 'Confirmed'})</span>
                       </span>
-                    ) : (user._count?.bookings || 0) > 0 || user.bookingStatus === 'CONFIRMED' ? (
+                    ) : (user._count?.bookings || 0) > 0 && user.bookingStatus === 'CONFIRMED' ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
                         <Check className="w-2.5 h-2.5" /> Booked ({user._count.bookings})
                       </span>

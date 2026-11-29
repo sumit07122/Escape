@@ -92,7 +92,7 @@ export async function GET() {
     const adminPhones = new Set([
       '9368287947', // Ayush Kaushik
       '7017936338', // Shrikant Thakur Rajawat / Sumit
-      '8126854850', // GLA Helpline
+      '7668972054', // Lead Coordinator
       '6398412828', // Helpline 2
     ]);
 

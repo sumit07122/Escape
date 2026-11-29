@@ -213,7 +213,7 @@ export default function DigitalTicketPage({
             </div>
             <div>
               <span className="text-[10px] text-stone-300 uppercase block font-semibold">PICKUP & REPORTING</span>
-              <span className="font-bold text-white">Near Main Gate (NH-2), Mathura</span>
+              <span className="font-bold text-white">GLA University, Mathura</span>
             </div>
             <div>
               <span className="text-[10px] text-stone-300 uppercase block font-semibold">BOOKING REF</span>
@@ -356,10 +356,10 @@ export default function DigitalTicketPage({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[#1C1C1C]/80">
               <p>
-                <strong>Reporting Spot:</strong> Near Main Gate (Pickup Bay area), NH-2 Highway, Mathura.
+                <strong>Reporting Spot:</strong> GLA University, Mathura.
               </p>
               <p>
-                <strong>Reporting Time:</strong> 04:30 PM. Coach gate verification desk opens 1 hour prior to departure.
+                <strong>Reporting Time:</strong> 12:00 PM (Boarding & departure: 1:30 PM). Passenger verification opens at 12:00 PM.
               </p>
               <p>
                 <strong>Mandatory Documents:</strong> Student ID / College ID + Government ID (Aadhaar/DL).

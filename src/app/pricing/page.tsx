@@ -4,29 +4,30 @@ export const fetchCache = 'force-no-store';
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Compass, Users, UserRound, Sparkles, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Compass, Users, UserRound, Sparkles, ShieldCheck, AlertCircle } from 'lucide-react';
 import { getTripConfig } from '@/lib/trip-config';
+import { INCLUSIONS_LIST, EXCLUSIONS_LIST, OPTIONAL_ACTIVITIES, TRIP_METADATA } from '@/lib/constants';
 
 export const metadata = {
   title: 'Pricing | Himalayan Escape',
-  description: 'Clear expedition pricing: ₹6,199 per person, ₹1,000 reservation deposit, and ₹600 group discount for 5+ travellers.',
+  description: 'Clear expedition pricing: ₹6,200 per traveller with ₹1,000 advance reservation deposit and ₹5,200 remaining balance before boarding.',
 };
 
 export default async function PricingPage() {
   const config = await getTripConfig();
-  const packagePrice = Number(config.packagePrice) || 6199;
-  const deposit = Number(config.depositPrice) || 1000;
-  const groupDiscount = Number(config.groupDiscountAmount) || 600;
-  const threshold = Number(config.groupSizeThreshold) || 5;
-  const soloBalance = Math.max(0, packagePrice - deposit);
+  const packagePrice = 6200;
+  const deposit = 1000;
+  const remaining = 5200;
 
+  // Single Source of Truth Pricing Matrix (Part 2)
   const pricingTiers = [
-    { pax: 1, total: 6199, discount: 0, final: 6199, deposit: 1000, balance: 5199 },
-    { pax: 2, total: 12398, discount: 0, final: 12398, deposit: 2000, balance: 10398 },
-    { pax: 4, total: 24796, discount: 0, final: 24796, deposit: 4000, balance: 20796 },
-    { pax: 5, total: 30995, discount: 600, final: 30395, deposit: 5000, balance: 25395, isGroup: true },
-    { pax: 6, total: 37194, discount: 600, final: 36594, deposit: 6000, balance: 30594, isGroup: true },
-    { pax: 10, total: 61990, discount: 600, final: 61390, deposit: 10000, balance: 51390, isGroup: true },
+    { pax: 1, total: 6200, deposit: 1000, balance: 5200 },
+    { pax: 2, total: 12400, deposit: 2000, balance: 10400 },
+    { pax: 3, total: 18600, deposit: 3000, balance: 15600 },
+    { pax: 4, total: 24800, deposit: 4000, balance: 20800 },
+    { pax: 5, total: 31000, deposit: 5000, balance: 26000 },
+    { pax: 6, total: 37200, deposit: 6000, balance: 31200 },
+    { pax: 10, total: 62000, deposit: 10000, balance: 52000 },
   ];
 
   return (
@@ -42,27 +43,27 @@ export default async function PricingPage() {
             Clear prices.<br className="hidden sm:block" /> Full Himalayan adventure.
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-[#65716b] sm:text-base">
-            Flat ₹{packagePrice.toLocaleString('en-IN')} all-inclusive per traveller. Lock your seat with a ₹{deposit.toLocaleString('en-IN')} advance deposit today. Book 5 or more travellers together and receive an instant ₹{groupDiscount.toLocaleString('en-IN')} group discount on your total booking.
+            Flat ₹{packagePrice.toLocaleString('en-IN')} all-inclusive per traveller. Lock your seat with a ₹{deposit.toLocaleString('en-IN')} advance deposit today. Remaining balance of ₹{remaining.toLocaleString('en-IN')} must be paid before boarding at GLA University, Mathura.
           </p>
 
-          {/* Group Banner */}
+          {/* Expedition Terms Card */}
           <div className="mt-7 flex max-w-4xl flex-col justify-between gap-4 rounded-[1.5rem] border border-[#ead7c3] bg-[#fffaf3] p-5 sm:flex-row sm:items-center sm:p-6 shadow-sm">
-            <div>
+            <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#bd744c]">
-                <Sparkles className="w-3.5 h-3.5" /> Group Adventure Offer
+                <ShieldCheck className="w-3.5 h-3.5" /> Official Expedition Rate
               </div>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#15392f] sm:text-2xl">
-                Book 5+ Travellers · Get ₹{groupDiscount} Off Total
+              <h2 className="text-xl font-semibold tracking-tight text-[#15392f] sm:text-2xl">
+                Flat ₹6,200 per Traveller • Zero Hidden Charges
               </h2>
-              <p className="mt-1 text-xs leading-5 text-[#65716b]">
-                Groups of 5 or more save ₹600 on the entire booking total. Applied automatically to the remaining balance with zero promo codes needed.
+              <p className="text-xs leading-5 text-[#65716b]">
+                Reserve your bus seat and hotel allotment with an advance of ₹1,000. Settle the balance of ₹5,200 at the GLA University departure gate.
               </p>
             </div>
             <Link
               href="/book"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#173d32] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#245b4a] shrink-0 shadow"
             >
-              Book Now <ArrowRight className="h-4 w-4" />
+              Reserve Seat Now <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
@@ -77,10 +78,10 @@ export default async function PricingPage() {
               Transparent Pricing Matrix
             </span>
             <h2 className="text-2xl font-bold tracking-tight text-[#163c32]">
-              Official Group & Individual Pricing Breakdown
+              Official Traveller Pricing Breakdown
             </h2>
             <p className="text-xs text-[#748078]">
-              Deposit is ₹1,000 multiplied by the number of travellers. The ₹600 group discount applies once to the total for bookings of 5 or more travellers.
+              Every booking follows the exact formula: Package Total = Travellers × ₹6,200 | Advance = Travellers × ₹1,000 | Balance = Package Total − Advance.
             </p>
           </div>
 
@@ -90,35 +91,20 @@ export default async function PricingPage() {
                 <tr className="border-b border-[#eeece5] text-[11px] font-bold uppercase tracking-wider text-[#718078]">
                   <th className="py-3 px-3">Travellers</th>
                   <th className="py-3 px-3">Package Total</th>
-                  <th className="py-3 px-3">Group Discount</th>
-                  <th className="py-3 px-3">Final Total</th>
                   <th className="py-3 px-3">Advance Deposit (Pay Now)</th>
-                  <th className="py-3 px-3">Remaining Balance (At Boarding)</th>
+                  <th className="py-3 px-3">Remaining Balance (Before Boarding)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f3f0e8]">
                 {pricingTiers.map((tier) => (
                   <tr
                     key={tier.pax}
-                    className={`transition-colors hover:bg-[#f9f8f4] ${
-                      tier.isGroup ? 'bg-[#f4f8f5] font-medium' : ''
-                    }`}
+                    className="transition-colors hover:bg-[#f9f8f4]"
                   >
                     <td className="py-3.5 px-3 font-bold text-[#163c32]">
                       {tier.pax} {tier.pax === 1 ? 'Traveller' : 'Travellers'}
-                      {tier.isGroup && (
-                        <span className="ml-2 rounded-full bg-[#163c32] text-white text-[9px] font-bold px-2 py-0.5 uppercase tracking-wide">
-                          Group Offer
-                        </span>
-                      )}
                     </td>
-                    <td className="py-3.5 px-3 text-[#53635b]">₹{tier.total.toLocaleString('en-IN')}</td>
-                    <td className="py-3.5 px-3 text-emerald-700 font-semibold">
-                      {tier.discount > 0 ? `-₹${tier.discount}` : '₹0'}
-                    </td>
-                    <td className="py-3.5 px-3 font-extrabold text-[#17251f]">
-                      ₹{tier.final.toLocaleString('en-IN')}
-                    </td>
+                    <td className="py-3.5 px-3 font-extrabold text-[#17251f]">₹{tier.total.toLocaleString('en-IN')}</td>
                     <td className="py-3.5 px-3 text-[#bd744c] font-bold">
                       ₹{tier.deposit.toLocaleString('en-IN')}
                     </td>
@@ -132,20 +118,20 @@ export default async function PricingPage() {
           </div>
         </div>
 
-        {/* 2 Feature Cards */}
+        {/* 2 Feature Cards: Inclusions & Optional Activities */}
         <div className="grid gap-6 lg:grid-cols-2">
-          {/* Card 1: Standard Individual Package */}
+          {/* Card 1: Package Inclusions */}
           <article className="relative overflow-hidden rounded-[2rem] border border-[#e1ded5] bg-white p-7 shadow-sm sm:p-9 flex flex-col justify-between">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718078]">
-                    Solo & Small Groups
+                    All-Inclusive Package
                   </span>
                   <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#163c32]">
-                    Standard Expedition Package
+                    What’s Included for ₹6,200
                   </h3>
-                  <p className="mt-1 text-xs text-[#748078]">1 to 4 travellers</p>
+                  <p className="mt-1 text-xs text-[#748078]">6 Days / 5 Nights Complete Student Expedition</p>
                 </div>
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#edf3ef] text-[#163c32]">
                   <UserRound className="h-5 w-5" />
@@ -159,36 +145,18 @@ export default async function PricingPage() {
                 <span className="text-sm font-medium text-[#77817b]">/ person</span>
               </div>
               <p className="mt-2 text-xs text-[#77817b]">
-                ₹{deposit.toLocaleString('en-IN')} advance deposit · ₹{soloBalance.toLocaleString('en-IN')} due before boarding
+                ₹{deposit.toLocaleString('en-IN')} advance deposit · ₹{remaining.toLocaleString('en-IN')} due before coach boarding at GLA
               </p>
 
               <div className="my-6 h-px bg-[#eeece5]" />
 
               <ul className="space-y-3 text-xs sm:text-sm text-[#53635b]">
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#163c32] shrink-0" />
-                  <span>Round-trip AC Traveller Bus from GLA University, Mathura</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#163c32] shrink-0" />
-                  <span>1 Night Riverside Camping in Kasol</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#163c32] shrink-0" />
-                  <span>2 Nights in 4-Star Riverside Hotel in Manali</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#163c32] shrink-0" />
-                  <span>Total 3 Breakfasts & 3 Dinners included (Pure Veg)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#163c32] shrink-0" />
-                  <span>Day 5 Solang Valley Snow Point, Atal Tunnel & Kasol</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#163c32] shrink-0" />
-                  <span>Interactive seat reservation with instant digital QR ticket</span>
-                </li>
+                {INCLUSIONS_LIST.map((inc, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#163c32] shrink-0 mt-0.5" />
+                    <span>{inc}</span>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -196,79 +164,71 @@ export default async function PricingPage() {
               href="/book"
               className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173d32] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#245b4a]"
             >
-              Choose Your Seat <ArrowRight className="h-4 w-4" />
+              Reserve Your Seat <ArrowRight className="h-4 w-4" />
             </Link>
           </article>
 
-          {/* Card 2: 5+ Group Adventure Offer */}
+          {/* Card 2: Optional Adventure Activities */}
           <article className="relative overflow-hidden rounded-[2rem] bg-[#153a30] p-7 text-white shadow-xl sm:p-9 flex flex-col justify-between">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f1c39e]">
-                    5+ Travellers Advantage
+                    Optional High-Adrenaline Sports
                   </span>
                   <h3 className="mt-2 text-2xl font-bold tracking-tight text-white">
-                    Group Adventure Offer
+                    Adventure Activities
                   </h3>
                   <p className="mt-1 text-xs text-emerald-100/80">
-                    5 or more travellers booking together
+                    Day 4 Solang & Day 5 Kullu Valley (Optional)
                   </p>
                 </div>
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-[#f5c696]">
-                  <Users className="h-5 w-5" />
+                  <Compass className="h-5 w-5" />
                 </span>
               </div>
 
-              <div className="mt-8 flex items-baseline gap-2">
-                <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-                  ₹{groupDiscount} Off
+              <div className="mt-8">
+                <span className="text-lg font-bold text-[#f1c39e] block">
+                  Separately Chargeable • Paid to Local Operators
                 </span>
-                <span className="text-sm font-medium text-emerald-100/80">on entire booking total</span>
-              </div>
-              <p className="mt-2 text-xs text-emerald-100/80">
-                ₹{deposit.toLocaleString('en-IN')}/person deposit · Discount applied to remaining balance
-              </p>
-
-              <div className="my-6 h-px bg-white/10" />
-
-              <div className="p-4 rounded-xl bg-black/20 border border-white/10 space-y-1 mb-6">
-                <span className="text-xs font-bold text-[#f1c39e] block">Transparent Calculation</span>
-                <p className="text-xs text-emerald-100/80">
-                  Example: 5 Travellers = (5 × ₹6,199) - ₹600 = ₹30,395 final total. Pay ₹5,000 deposit now, remaining balance is ₹25,395 before boarding.
+                <p className="mt-1 text-xs text-emerald-100/80">
+                  Optional activities are NOT included in the ₹6,200 package price. Pricing depends on seasonal rates and operator tariffs.
                 </p>
               </div>
 
-              <ul className="space-y-3 text-xs sm:text-sm text-emerald-50/90">
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#f1c39e] shrink-0" />
-                  <span>Guaranteed adjacent / grouped seats together on bus</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#f1c39e] shrink-0" />
-                  <span>Single checkout with individual digital QR tickets</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#f1c39e] shrink-0" />
-                  <span>Synchronized room allotments in Kasol & Manali</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#f1c39e] shrink-0" />
-                  <span>Direct WhatsApp group coordination for boarding at GLA</span>
-                </li>
-              </ul>
+              <div className="my-6 h-px bg-white/10" />
+
+              <div className="space-y-4">
+                {OPTIONAL_ACTIVITIES.map((act, i) => (
+                  <div key={i} className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#f1c39e]" />
+                      {act.name}
+                    </span>
+                    <p className="text-[11px] text-emerald-100/80 leading-relaxed">
+                      {act.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-200 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+                <span>Activities depend strictly on weather, wind, river flow safety, and government clearances.</span>
+              </div>
             </div>
 
             <Link
-              href="/book"
+              href="/itinerary"
               className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#f1c39e] px-5 py-4 text-sm font-bold text-[#1d2e27] transition hover:bg-white"
             >
-              Book Group Seats <ArrowRight className="h-4 w-4" />
+              View Full Itinerary <ArrowRight className="h-4 w-4" />
             </Link>
           </article>
         </div>
 
-        {/* 3 Steps */}
+        {/* 3 Easy Steps */}
         <section className="rounded-[2rem] border border-[#e5e1d7] bg-white p-6 sm:p-8 shadow-sm">
           <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
@@ -285,13 +245,13 @@ export default async function PricingPage() {
             </article>
             <article className="rounded-2xl bg-[#f7f7f2] p-5 space-y-2">
               <span className="font-mono text-xs font-bold tracking-widest text-[#c17950]">02</span>
-              <h3 className="text-base font-bold text-[#203c32]">Pay ₹1,000 Deposit</h3>
-              <p className="text-xs leading-relaxed text-[#6e7972]">Pay ₹1,000 advance per seat via Razorpay UPI/Cards to permanently confirm your reservation.</p>
+              <h3 className="text-base font-bold text-[#203c32]">Pay ₹1,000 Advance</h3>
+              <p className="text-xs leading-relaxed text-[#6e7972]">Pay ₹1,000 advance per seat via official UPI QR / Gateway to permanently confirm your reservation and receive your digital boarding pass.</p>
             </article>
             <article className="rounded-2xl bg-[#f7f7f2] p-5 space-y-2">
               <span className="font-mono text-xs font-bold tracking-widest text-[#c17950]">03</span>
               <h3 className="text-base font-bold text-[#203c32]">Settle Balance at GLA Boarding</h3>
-              <p className="text-xs leading-relaxed text-[#6e7972]">Pay the remaining balance before boarding the AC Traveller Bus at GLA University, Mathura.</p>
+              <p className="text-xs leading-relaxed text-[#6e7972]">Remaining balance of ₹5,200 per traveller must be paid before boarding the AC Traveller Bus at GLA University, Mathura.</p>
             </article>
           </div>
         </section>

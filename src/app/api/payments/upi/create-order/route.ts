@@ -344,27 +344,34 @@ export async function POST(request: NextRequest) {
         },
       });
     } catch (createErr: any) {
-      if (
-        createErr?.code === 'P2003' ||
-        String(createErr?.message).includes('Booking_userId_fkey') ||
-        String(createErr?.message).toLowerCase().includes('foreign key')
-      ) {
-        console.warn('Auto-healing Booking_userId_fkey constraint: falling back to userId = null');
+      console.warn('Initial booking creation notice, attempting resilient fallback:', createErr?.message);
+      try {
+        booking = await db.booking.create({
+          data: { ...bookingPayload, userId: null },
+          include: {
+            travellers: true,
+            payments: true,
+            bus: true,
+          },
+        });
+      } catch (fallbackErr: any) {
+        console.warn('Second booking creation attempt with unassigned bus:', fallbackErr?.message);
         try {
           booking = await db.booking.create({
-            data: { ...bookingPayload, userId: null },
+            data: { ...bookingPayload, userId: null, busId: null },
             include: {
               travellers: true,
               payments: true,
               bus: true,
             },
           });
-        } catch (fallbackErr: any) {
-          console.error('Fallback booking creation error:', fallbackErr);
-          throw fallbackErr;
+        } catch (finalErr: any) {
+          console.error('Final booking creation error:', finalErr);
+          return NextResponse.json(
+            { error: 'Unable to reserve seats at this moment. Please refresh and try again or contact coordination helplines.' },
+            { status: 500 }
+          );
         }
-      } else {
-        throw createErr;
       }
     }
 

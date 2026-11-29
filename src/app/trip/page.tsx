@@ -39,7 +39,7 @@ export default function TripOverviewPage() {
             <Users className="w-5 h-5" />
           </div>
           <h3 className="font-bold text-[#171918] text-base">Expedition Pricing</h3>
-          <p className="text-xs text-[#646864]">Flat ₹6,199 per person. Lock your seat with ₹1,000 deposit. ₹600 group discount for 5+ travellers.</p>
+          <p className="text-xs text-[#646864]">Flat ₹6,200 per traveller. Lock your seat with ₹1,000 reservation deposit. Remaining balance ₹5,200 payable before boarding at GLA University.</p>
         </div>
 
         <div className="p-6 rounded-2xl bg-white border border-[#D8D2C4] space-y-2">

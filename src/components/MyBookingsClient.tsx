@@ -583,7 +583,7 @@ export default function MyBookingsClient({ initialConfig }: { initialConfig?: an
                     <div className="flex flex-wrap items-center gap-4">
                       <div className="flex items-center gap-2">
                         <MapPin className="w-3.5 h-3.5 text-[#163C32]" />
-                        <span>Pickup: {tripConfig?.pickupLocation || 'Near Main Gate (NH-2), Mathura'} ({tripConfig?.reportingTime || '07:00 PM'})</span>
+                        <span>Pickup: {tripConfig?.pickupLocation || 'GLA University, Mathura'} ({tripConfig?.reportingTime || '12:00 PM'})</span>
                       </div>
 
                       <div className="flex items-center gap-2">

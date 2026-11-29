@@ -351,7 +351,7 @@ export async function POST(request: NextRequest) {
 
     // Pricing
     const isStaff = Boolean(isStaffAllocation);
-    const totalAmount = isStaff ? 0 : targetPackage.price || 6199;
+    const totalAmount = isStaff ? 0 : targetPackage.price || 6200;
     const reservationAmount = isStaff ? 0 : paymentStatus === 'PAID' ? 1000 : 0;
     const remainingBalance = Math.max(0, totalAmount - reservationAmount);
 

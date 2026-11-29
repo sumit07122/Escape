@@ -14,9 +14,9 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'HIMALAYAN ESCAPE 🏔️ | Manali × Kasol 2026 Student Expedition',
+  title: 'Himalayan Escape 2026 | Manali & Kasol Christmas Expedition',
   description:
-    'Official booking portal for Himalayan Escape. Reserve your seat, select your bus cabin, and generate your boarding pass.',
+    'Join Himalayan Escape 2026, a 6-day, 5-night student-organized Christmas expedition from GLA University, Mathura to Manali and Kasol, from 23–28 December 2026. Book your seat for ₹6,200 per traveller.',
   icons: {
     icon: [
       { url: '/icon.png', type: 'image/png', sizes: 'any' },
@@ -27,20 +27,21 @@ export const metadata: Metadata = {
   },
   keywords: [
     'Himalayan Escape',
+    'Christmas Special 2026',
+    'Manali Kasol Expedition',
+    'GLA University Mathura',
     'Student Mountain Expedition',
-    'Manali Kasol Trip',
-    'Student Group Tour',
-    'Solang Valley',
+    'Solang Valley Snow Point',
     'Atal Tunnel',
-    'Kasol Riverside',
+    'Sissu',
+    'Kasol Riverside Camping',
     'Manikaran Sahib',
-    'Mathura Highway Departure',
   ],
-  authors: [{ name: 'Student Trip Organizers' }],
+  authors: [{ name: 'Himalayan Escape Student Coordinators' }],
   openGraph: {
-    title: 'HIMALAYAN ESCAPE 🏔️ | Manali × Kasol 2026 Student Expedition',
+    title: 'Himalayan Escape 2026 | Manali & Kasol Christmas Expedition',
     description:
-      'Official booking portal for Himalayan Escape. Reserve your seat, select your bus cabin, and generate your boarding pass.',
+      'Join Himalayan Escape 2026, a 6-day, 5-night student-organized Christmas expedition from GLA University, Mathura to Manali and Kasol, from 23–28 December 2026. Book your seat for ₹6,200 per traveller.',
     type: 'website',
     images: [
       {
@@ -53,15 +54,15 @@ export const metadata: Metadata = {
         url: '/images/hero-himalayas.jpg',
         width: 1200,
         height: 675,
-        alt: 'Himalayan Escape 2026 | Manali × Kasol Student Expedition',
+        alt: 'Himalayan Escape 2026 | Manali & Kasol Christmas Expedition',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HIMALAYAN ESCAPE 🏔️ | Manali × Kasol 2026 Student Expedition',
+    title: 'Himalayan Escape 2026 | Manali & Kasol Christmas Expedition',
     description:
-      'Official booking portal for Himalayan Escape. Reserve your seat, select your bus cabin, and generate your boarding pass.',
+      'Join Himalayan Escape 2026, a 6-day, 5-night student-organized Christmas expedition from GLA University, Mathura to Manali and Kasol, from 23–28 December 2026. Book your seat for ₹6,200 per traveller.',
     images: ['/images/hero-himalayas.jpg'],
   },
 };

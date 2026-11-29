@@ -38,10 +38,10 @@ interface BookingFlowProps {
 
 export default function BookingFlow({ initialConfig, initialUser }: BookingFlowProps) {
   const config = initialConfig || DEFAULT_TRIP_CONFIG;
-  const packagePrice = Number(config.packagePrice) || 6199;
+  const packagePrice = Number(config.packagePrice) || 6200;
   const depositPerHead = Number(config.depositPrice) || 1000;
-  const groupDiscount = Number(config.groupDiscountAmount) || 600;
-  const groupThreshold = Number(config.groupSizeThreshold) || 5;
+  const groupDiscount = 0;
+  const groupThreshold = 9999;
 
   // 3 Step High-Converting Flow:
   // 1: Travellers & Instant Pricing
@@ -108,9 +108,9 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
   const [squadFriendSeats, setSquadFriendSeats] = useState<string[]>([]);
   const [squadLinkNotice, setSquadLinkNotice] = useState<string | null>(null);
 
-  // Pricing & Payment: Canonical Flat ₹6,199 per traveller, ₹1,000 deposit, ₹5,199 balance
+  // Pricing & Payment: Canonical Flat ₹6,200 per traveller, ₹1,000 deposit, ₹5,200 balance
   const [pricing, setPricing] = useState<BookingPricing>(() => {
-    const rate = 6199;
+    const rate = 6200;
     return {
       travellersCount: 1,
       baseAmount: rate,
@@ -118,21 +118,18 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
       pricePerTraveller: rate,
       reservationAmountPerTraveller: 1000,
       reservationAmount: 1000,
-      remainingBalance: 5199,
+      remainingBalance: 5200,
       finalAmount: rate,
       discountAmount: 0,
       groupDiscountAmount: 0,
       isGroupRate: false,
-      groupThreshold: 5,
+      groupThreshold: 9999,
       groupPackagePrice: rate,
       standardPackagePrice: rate,
       savingsPerTraveller: 0,
     };
   });
 
-  const [couponInput, setCouponInput] = useState('');
-  const [couponMessage, setCouponMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [activeUpiOrder, setActiveUpiOrder] = useState<UpiOrderData | null>(null);
@@ -302,43 +299,31 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
     checkAuth();
   }, []);
 
-  // Instant Client Pricing calculation with Group Offers:
-  // Flat ₹6,199 per traveller
-  // ₹1,000 advance deposit per traveller
-  // ₹5,199 remaining balance before boarding
-  // ₹600 group discount applied ONCE to booking total for 5+ travellers
-  const updatePricing = useCallback((count: number, couponDiscount = 0, couponCode: string | null = null) => {
-    const singleRate = Number(config.packagePrice) || 6199;
+  // Instant Client Pricing calculation (Flat ₹6,200 per traveller, ₹1,000 deposit, ₹5,200 balance)
+  const updatePricing = useCallback((count: number) => {
+    const singleRate = Number(config.packagePrice) || 6200;
     const depositPerHead = Number(config.depositPrice) || 1000;
-    const groupDiscountAmount = Number(config.groupDiscountAmount) || 600;
-    const groupThreshold = Number(config.groupSizeThreshold) || 5;
 
     const rawTotal = count * singleRate;
-    const isGroupOffer = count >= groupThreshold;
-    const appliedGroupDiscount = isGroupOffer ? groupDiscountAmount : 0;
-
-    const finalTotal = Math.max(0, rawTotal - appliedGroupDiscount - couponDiscount);
     const depositTotal = count * depositPerHead;
-    const balanceDue = Math.max(0, finalTotal - depositTotal);
+    const balanceDue = rawTotal - depositTotal;
 
     setPricing({
       travellersCount: count,
       baseAmount: rawTotal,
-      totalAmount: finalTotal,
+      totalAmount: rawTotal,
       pricePerTraveller: singleRate,
       reservationAmountPerTraveller: depositPerHead,
       reservationAmount: depositTotal,
       remainingBalance: balanceDue,
-      finalAmount: finalTotal,
-      discountAmount: appliedGroupDiscount + couponDiscount,
-      groupDiscountAmount: appliedGroupDiscount,
-      isGroupRate: isGroupOffer,
-      groupThreshold,
+      finalAmount: rawTotal,
+      discountAmount: 0,
+      groupDiscountAmount: 0,
+      isGroupRate: false,
+      groupThreshold: 9999,
       groupPackagePrice: singleRate,
       standardPackagePrice: singleRate,
-      savingsPerTraveller: isGroupOffer ? Math.round(appliedGroupDiscount / count) : 0,
-      couponCode: couponCode || undefined,
-      couponDiscount,
+      savingsPerTraveller: 0,
     });
   }, [config]);
 
@@ -366,37 +351,6 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
 
     updatePricing(travellersCount);
   }, [travellersCount, updatePricing, selectedSeats.length]);
-
-  const handleApplyCoupon = async () => {
-    if (!couponInput.trim()) return;
-    setApplyingCoupon(true);
-    setCouponMessage(null);
-    try {
-      const res = await fetch(`/api/pricing/calculate?t=${Date.now()}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ travellersCount, couponCode: couponInput.trim() }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.pricing) {
-          setPricing(data.pricing);
-          if (data.pricing.couponDiscount > 0) {
-            setCouponMessage({
-              type: 'success',
-              text: `Promo "${data.pricing.couponCode}" applied! ₹${data.pricing.couponDiscount} discount.`,
-            });
-          } else {
-            setCouponMessage({ type: 'error', text: 'Invalid or expired promo code' });
-          }
-        }
-      }
-    } catch {
-      setCouponMessage({ type: 'error', text: 'Could not verify coupon right now.' });
-    } finally {
-      setApplyingCoupon(false);
-    }
-  };
 
   // Auto-allocate best adjacent seats when entering Step 3
   const triggerAutoSeatAssignment = useCallback(async (pref = sittingPreference) => {
@@ -553,7 +507,6 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
         busId: selectedBusId || undefined,
         selectedSeats: selectedSeats.length === travellersCount ? selectedSeats : undefined,
         bookingSessionId,
-        couponCode: couponInput.trim() || undefined,
       };
 
       const res = await fetch('/api/payments/upi/create-order', {
@@ -718,7 +671,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                   }`}
               >
                 <span className="block text-[11px] font-medium uppercase tracking-wider text-inherit/80">Solo (1)</span>
-                <span className="text-xs font-bold tabular-nums">₹6,199</span>
+                <span className="text-xs font-bold tabular-nums">₹6,200</span>
               </button>
               <button
                 type="button"
@@ -735,7 +688,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                   ADJACENT
                 </span>
                 <span className="block text-[11px] font-medium uppercase tracking-wider text-inherit/80">Couple / Duo</span>
-                <span className="text-xs font-bold tabular-nums">₹12,398</span>
+                <span className="text-xs font-bold tabular-nums">₹12,400</span>
               </button>
               <button
                 type="button"
@@ -748,11 +701,8 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                   : 'bg-white text-[#171918] border-[#D8D2C4] hover:bg-stone-50'
                   }`}
               >
-                <span className="absolute -top-2 right-1.5 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[8px] font-bold uppercase tracking-wider shadow-xs">
-                  ₹600 OFF
-                </span>
-                <span className="block text-[11px] font-medium uppercase tracking-wider text-inherit/80">Squad (5+)</span>
-                <span className="text-xs font-bold tabular-nums">₹30,395</span>
+                <span className="block text-[11px] font-medium uppercase tracking-wider text-inherit/80">Squad (5)</span>
+                <span className="text-xs font-bold tabular-nums">₹31,000</span>
               </button>
             </div>
 
@@ -806,21 +756,9 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                   <span>6 Days / 5 Nights • All-Inclusive Expedition</span>
                 </div>
                 <div className="text-sm sm:text-base font-semibold tracking-tight text-[#163C32]">
-                  {pricing.isGroupRate ? (
-                    <span className="flex flex-col sm:flex-row items-center justify-center gap-1">
-                      <span>🎉 Group Offer Applied:</span>
-                      <strong className="text-emerald-950 font-bold tabular-nums">
-                        ₹{pricing.totalAmount.toLocaleString('en-IN')} Total
-                      </strong>
-                      <span className="text-xs font-medium text-emerald-700">
-                        (Flat ₹{pricing.groupDiscountAmount || 600} off total booking!)
-                      </span>
-                    </span>
-                  ) : (
-                    <span>
-                      Package: <strong className="text-emerald-950 font-bold tabular-nums">₹{pricing.totalAmount.toLocaleString('en-IN')}</strong> All-Inclusive
-                    </span>
-                  )}
+                  <span>
+                    Package: <strong className="text-emerald-950 font-bold tabular-nums">₹{pricing.totalAmount.toLocaleString('en-IN')}</strong> All-Inclusive (₹6,200 per traveller)
+                  </span>
                 </div>
                 <p className="text-xs text-[#3a5247] font-normal leading-relaxed">
                   Lock your seat today with only <span className="font-semibold text-[#163C32] bg-[#163C32]/8 px-2 py-0.5 rounded-md border border-[#163C32]/10 tabular-nums">₹1,000 reservation deposit</span> per person
@@ -1393,49 +1331,12 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
               </div>
             </div>
 
-            {/* Promo Code Input */}
-            <div className="pt-1 pb-1 border-b border-[#D8D2C4] space-y-2">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={couponInput}
-                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                  placeholder="Promo Code (e.g. SQUAD5)"
-                  className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#D8D2C4] text-xs font-semibold text-[#171918] uppercase tracking-wider placeholder:normal-case placeholder:font-normal focus:border-[#D87945] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={applyingCoupon || !couponInput.trim()}
-                  onClick={handleApplyCoupon}
-                  className="px-4 py-2 rounded-xl bg-[#163C32] hover:bg-[#112F27] text-white text-xs font-bold transition-all disabled:opacity-50"
-                >
-                  {applyingCoupon ? 'Checking...' : 'Apply'}
-                </button>
-              </div>
-
-              {couponMessage && (
-                <p className={`text-[11px] font-semibold ${couponMessage.type === 'success' ? 'text-emerald-700' : 'text-rose-600'}`}>
-                  {couponMessage.text}
-                </p>
-              )}
-            </div>
-
             {/* Financial Calculation */}
             <div className="space-y-2 pt-2">
               <div className="flex justify-between items-center text-xs text-[#646864]">
                 <span className="font-medium">Total Package ({travellersCount} {travellersCount === 1 ? 'Traveller' : 'Travellers'}):</span>
                 <span className="font-mono font-bold text-[#171918] tabular-nums">₹{pricing.baseAmount.toLocaleString('en-IN')}</span>
               </div>
-
-              {pricing.discountAmount > 0 && (
-                <div className="flex justify-between items-center text-xs text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/60">
-                  <span className="flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Group / Promo Discount:</span>
-                  </span>
-                  <span className="font-mono tabular-nums font-bold">−₹{pricing.discountAmount.toLocaleString('en-IN')}</span>
-                </div>
-              )}
 
               {/* Deposit Card */}
               <div className="p-3.5 rounded-xl bg-gradient-to-br from-[#163C32]/5 to-transparent border border-[#163C32]/15">
@@ -1757,7 +1658,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-[#171918]">Solo Explorer</span>
-                    <span className="text-xs font-bold text-[#163C32]">₹6,199</span>
+                    <span className="text-xs font-bold text-[#163C32]">₹6,200</span>
                   </div>
                   <p className="text-[11px] text-[#646864]">Single seat reservation with window or aisle preference.</p>
                 </div>
@@ -1775,7 +1676,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-[#171918]">Couple / Duo Pass (2 Seats)</span>
-                    <span className="text-xs font-bold text-[#d87945]">₹12,398</span>
+                    <span className="text-xs font-bold text-[#d87945]">₹12,400</span>
                   </div>
                   <p className="text-[11px] text-[#646864]">Guaranteed adjacent 2-seat pairing & double passenger registration.</p>
                 </div>
@@ -1792,10 +1693,10 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-[#171918]">Campus Squad (5+)</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">₹600 OFF</span>
+                    <span className="font-bold text-sm text-[#171918]">Campus Squad (5 Seats)</span>
+                    <span className="text-xs font-bold text-[#163C32]">₹31,000</span>
                   </div>
-                  <p className="text-[11px] text-[#646864]">Group discount applied instantly + adjacent row locking.</p>
+                  <p className="text-[11px] text-[#646864]">5 dedicated seats together with verified group coordination.</p>
                 </div>
               </button>
             </div>

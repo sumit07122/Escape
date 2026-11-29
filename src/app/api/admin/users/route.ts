@@ -118,11 +118,11 @@ export async function GET(request: NextRequest) {
 
       // Confirmed bookings only (strict verification: status is CONFIRMED and payment is PAID)
       const confirmedBookings = userBookings.filter(
-        (b) => b.bookingStatus === 'CONFIRMED' || b.paymentStatus === 'PAID'
+        (b) => b.bookingStatus === 'CONFIRMED' && b.paymentStatus === 'PAID'
       );
       // Pending unconfirmed checkouts
       const pendingBookings = userBookings.filter(
-        (b) => b.bookingStatus === 'PENDING' && b.paymentStatus === 'PENDING'
+        (b) => b.bookingStatus === 'PENDING' || b.paymentStatus === 'PENDING'
       );
 
       const confirmedBooking = confirmedBookings[0] || null;
@@ -178,7 +178,7 @@ export async function GET(request: NextRequest) {
         bookingId = latestBooking.bookingId;
       }
 
-      const totalConfirmedBookings = Math.max(u._count.bookings, confirmedBookings.length);
+      const totalConfirmedBookings = confirmedBookings.length;
 
       return {
         id: u.id,

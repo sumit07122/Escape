@@ -80,28 +80,28 @@ export async function POST(request: NextRequest) {
       await db.trip.update({
         where: { id: trip.id },
         data: {
-          packagePrice: 6199,
-          packagePricePerTraveller: 6199,
+          packagePrice: 6200,
+          packagePricePerTraveller: 6200,
           reservationAmountPerTraveller: 1000,
           capacity: 50,
           duration: '6 DAYS • 5 NIGHTS',
           startDate: new Date('2026-12-23T12:00:00.000Z'),
-          endDate: new Date('2026-12-28T08:00:00.000Z'),
+          endDate: new Date('2026-12-28T10:00:00.000Z'),
         },
       });
     }
 
     // 6. Update global TripConfig
     await updateTripConfig({
-      packagePrice: 6199,
-      groupDiscountAmount: 600,
-      groupSizeThreshold: 5,
+      packagePrice: 6200,
+      groupDiscountAmount: 0,
+      groupSizeThreshold: 9999,
       depositPrice: 1000,
       totalCapacity: 50,
-      departureDate: '2026-12-24',
-      returnDate: '2026-12-29',
-      reportingTime: '07:00 PM',
-      pickupLocation: 'Near Main Gate (NH-2), Mathura',
+      departureDate: '2026-12-23',
+      returnDate: '2026-12-28',
+      reportingTime: '12:00 PM',
+      pickupLocation: 'GLA University, Mathura',
     });
 
     // 7. Audit Log
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
       entityType: 'TRIP',
       entityId: trip?.id || 'global',
       performedBy: auditActor,
-      newValue: `Purged ${deletedBookings.count} bookings, reset ${resetPassengerSeats.count} seats to AVAILABLE. Capacity set to 75.`,
+      newValue: `Purged ${deletedBookings.count} bookings, reset ${resetPassengerSeats.count} seats to AVAILABLE. Capacity set to 50.`,
     });
 
     // Revalidate paths for instant client freshness
@@ -131,10 +131,10 @@ export async function POST(request: NextRequest) {
         deletedSeatHolds: deletedSeatHolds.count,
         resetPassengerSeats: resetPassengerSeats.count,
         totalFleetCapacity: 50,
-        packagePrice: 6199,
+        packagePrice: 6200,
         depositPrice: 1000,
-        departureDate: '2026-12-24',
-        returnDate: '2026-12-29',
+        departureDate: '2026-12-23',
+        returnDate: '2026-12-28',
       },
     });
   } catch (error: any) {

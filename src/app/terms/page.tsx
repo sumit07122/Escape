@@ -74,10 +74,9 @@ export default function TermsPage() {
               <span>3. Package Pricing & Remaining Balance Schedule</span>
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-xs text-[#646864]">
-              <li><strong>Total Package Price:</strong> ₹6,199 per person all-inclusive.</li>
+              <li><strong>Total Package Price:</strong> ₹6,200 per traveller all-inclusive.</li>
               <li><strong>Advance Reservation Deposit:</strong> ₹1,000 per traveller paid at the time of booking to permanently lock coach seats and hotel allotments.</li>
-              <li><strong>Remaining Balance:</strong> ₹5,199 per traveller due before coach boarding at GLA University, Mathura, according to coordinator schedule.</li>
-              <li><strong>Group Adventure Discount:</strong> A ₹600 discount is automatically applied to the entire booking total when 5 or more travellers book together under a single booking. The discount applies once per qualifying booking (not stacked, not per person), reducing the outstanding balance.</li>
+              <li><strong>Remaining Balance:</strong> ₹5,200 per traveller due before coach boarding at GLA University, Mathura, according to coordinator schedule.</li>
               <li><strong>Balance Due Timing:</strong> The remaining balance must be settled before boarding at GLA University, Mathura. Failure to clear the balance may result in seat cancellation with forfeiture of the advance reservation deposit.</li>
             </ul>
           </section>
@@ -136,7 +135,7 @@ export default function TermsPage() {
               <span>7. Digital QR Boarding Passes & Reporting Desk</span>
             </h2>
             <p>
-              Upon payment confirmation, a unique digital QR boarding pass is generated for each passenger. This digital pass must be presented at the departure point (Near Main Gate, NH-2, Mathura) for check-in scanning. Passes are non-transferable once checked in.
+              Upon payment confirmation, a unique digital QR boarding pass is generated for each passenger. This digital pass must be presented at the departure point (GLA University, Mathura) for check-in scanning. Passes are non-transferable once checked in.
             </p>
           </section>
 
@@ -162,7 +161,7 @@ export default function TermsPage() {
               <p><strong>Expedition Coordinator:</strong> Shrikant Thakur</p>
               <p><strong>Email:</strong> <a href="mailto:shrikant.thakur_cs26@gmail.com" className="text-[#163C32] underline font-semibold">shrikant.thakur_cs26@gmail.com</a></p>
               <p><strong>Hotlines:</strong> {CONTACT_INFO.coordinatorPhone1} / {CONTACT_INFO.coordinatorPhone2}</p>
-              <p><strong>Reporting Location:</strong> Near Main Gate (NH-2), Mathura, Uttar Pradesh, India</p>
+              <p><strong>Reporting Location:</strong> GLA University, Mathura, Uttar Pradesh, India</p>
             </div>
           </section>
         </div>

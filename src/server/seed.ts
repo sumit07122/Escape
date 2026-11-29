@@ -103,7 +103,7 @@ async function main() {
       create: pkg,
     });
   }
-  console.log(`✓ Seeded ${packages.length} Packages (₹6,199 solo, ₹600 group discount for 5+, ₹1,000 deposit)`);
+  console.log(`✓ Seeded ${packages.length} Packages (₹6,200 flat, ₹1,000 deposit)`);
 
   // 5. Seed Buses and Exact 25-Position Layouts
   for (let i = 0; i < INITIAL_BUSES.length; i++) {

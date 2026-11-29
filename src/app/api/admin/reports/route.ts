@@ -62,7 +62,7 @@ export async function GET() {
     const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
 
     // Financial totals (Excluding Admin / Staff complimentary allocations)
-    const adminPhones = new Set(['9368287947', '7017936338', '8126854850', '6398412828']);
+    const adminPhones = new Set(['9368287947', '7017936338', '7668972054', '6398412828']);
     const isStaffOrAdminBooking = (b: any) => {
       const cleanPhone = b.primaryPhone ? b.primaryPhone.replace(/[^0-9]/g, '').slice(-10) : '';
       const notesUpper = (b.notes || '').toUpperCase();

@@ -597,7 +597,7 @@ export default function AdminPaymentsPage() {
                   required
                   min="1"
                   step="1"
-                  placeholder="e.g. 5199"
+                  placeholder="e.g. 5200"
                   value={manualAmount}
                   onChange={(e) => setManualAmount(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-stone-900 border border-white/10 text-white font-mono text-sm focus:border-emerald-500 focus:outline-none"

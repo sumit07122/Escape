@@ -31,9 +31,9 @@ export default async function HomePage() {
   const tripConfig = availability.tripConfig;
   const availableSeats = availability.availableSeats;
   const depPrice = Number(tripConfig.depositPrice) || 1000;
-  const soloPrice = Number(tripConfig.packagePrice) || 6199;
-  const groupDiscount = Number(tripConfig.groupDiscountAmount) || 600;
-  const groupThreshold = Number(tripConfig.groupSizeThreshold) || 5;
+  const soloPrice = Number(tripConfig.packagePrice) || 6200;
+  const groupDiscount = 0;
+  const groupThreshold = 9999;
   const soloBalance = Math.max(0, soloPrice - depPrice);
 
   // Retrieve user session from cookie if logged in
@@ -198,21 +198,21 @@ export default async function HomePage() {
                 <span className="text-[10px] font-semibold text-emerald-700 uppercase tracking-wide">Instant Help</span>
               </div>
               <p className="text-xs text-[#171918]/80 font-medium">
-                Got questions or booking seats with friends? Call or WhatsApp <strong>Lead Coordinator: +91 8126854850</strong> or Helpline: <strong>+91 6398412828</strong>
+                Got questions or booking seats with friends? Call or WhatsApp <strong>Lead Coordinator: +91 76689 72054</strong> or Helpline: <strong>+91 6398412828</strong>
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2 shrink-0 font-semibold tabular-nums">
             <a
-              href="tel:8126854850"
+              href="tel:7668972054"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#163C32] px-3.5 py-1.5 text-xs font-bold text-white shadow transition-all hover:bg-[#1f5245] hover:scale-105 active:scale-95"
             >
               <Phone className="h-3.5 w-3.5 text-[#f1c39e]" />
-              <span>Call 8126854850</span>
+              <span>Call 76689 72054</span>
             </a>
             <a
-              href="https://wa.me/918126854850?text=Hi%20Coordinator,%20I'm%20interested%20in%20the%20Himalayan%20Escape%20trip."
+              href="https://wa.me/917668972054?text=Hi%20Coordinator,%20I'm%20interested%20in%20the%20Himalayan%20Escape%20trip."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white shadow transition-all hover:bg-emerald-600 hover:scale-105 active:scale-95"
@@ -342,20 +342,20 @@ export default async function HomePage() {
             <div className="relative z-10">
               {/* Highlight Badge */}
               <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-[#f1c39e] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#1d2e27]">
-                <Sparkles className="h-3.5 w-3.5" />
-                Group Adventure Offer · Auto-Applied
+                <Users className="h-3.5 w-3.5" />
+                Friends & Duo Travel · Synchronized Seats
               </div>
 
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f1c39e]">
-                    5+ Travellers Advantage
+                    Group & Couple Coordination
                   </span>
                   <h3 className="mt-1 text-2xl font-bold tracking-tight !text-white text-white">
-                    ₹600 Instant Group Discount
+                    Adjacent Coach Seats & Rooms
                   </h3>
                   <p className="mt-0.5 text-xs text-emerald-100/85">
-                    {groupThreshold}+ travellers on a single booking
+                    For duos, couples, and student friend squads
                   </p>
                 </div>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#f1c39e]">
@@ -366,25 +366,25 @@ export default async function HomePage() {
               {/* Price & Savings */}
               <div className="mt-6 flex flex-wrap items-baseline gap-2.5">
                 <span className="text-4xl sm:text-5xl font-extrabold tracking-tight !text-white text-white">
-                  ₹{groupDiscount} Off
+                  ₹6,200
                 </span>
-                <span className="text-sm font-medium text-emerald-100/80">on entire booking total</span>
+                <span className="text-sm font-medium text-emerald-100/80">flat per traveller</span>
               </div>
 
               {/* Deposit Pill */}
               <div className="mt-3 inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-black/25 px-3.5 py-2 text-xs font-semibold text-emerald-100/90 border border-white/10">
-                <span className="text-[#f1c39e] font-bold">₹{depPrice.toLocaleString('en-IN')}/person advance</span>
+                <span className="text-[#f1c39e] font-bold">₹1,000/person advance</span>
                 <span className="text-white/40">·</span>
-                <span>Discount applied directly to remaining balance</span>
+                <span>Remaining ₹5,200/person due before boarding at GLA</span>
               </div>
 
               {/* Example Breakdown Pill */}
               <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/25 bg-emerald-950/60 px-3.5 py-2 text-xs backdrop-blur-sm">
                 <span className="font-semibold text-emerald-100">
-                  5 Travellers: ₹30,395 total (save ₹600)
+                  5 Travellers: ₹31,000 total (₹5,000 advance)
                 </span>
                 <span className="shrink-0 rounded-full bg-[#f1c39e] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#1d2e27]">
-                  No code needed
+                  Transparent Rate
                 </span>
               </div>
 
@@ -393,7 +393,7 @@ export default async function HomePage() {
               {/* Inclusions */}
               <div className="space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/70">
-                  Everything in Standard, plus group perks:
+                  Group & Duo coordination features:
                 </p>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-emerald-50/90">
                   <li className="flex items-center gap-2.5">
@@ -406,11 +406,11 @@ export default async function HomePage() {
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 shrink-0 text-[#f1c39e]" />
-                    <span>Single checkout with ₹{depPrice.toLocaleString('en-IN')}/traveller deposit</span>
+                    <span>Single checkout with ₹1,000/traveller reservation deposit</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 shrink-0 text-[#f1c39e]" />
-                    <span>Synchronized room allotments in Kasol & Manali</span>
+                    <span>Synchronized room allotments in Kasol & Manali hotel stay</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 shrink-0 text-[#f1c39e]" />
@@ -425,7 +425,7 @@ export default async function HomePage() {
                 href="/book"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#f1c39e] px-5 py-3.5 text-sm font-bold text-[#17231f] shadow-lg transition-all hover:bg-white hover:shadow-xl"
               >
-                Book Group Seats · ₹{depPrice.toLocaleString('en-IN')}/traveller <ArrowRight className="h-4 w-4" />
+                Book Seats · ₹1,000/traveller Deposit <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
@@ -440,11 +440,11 @@ export default async function HomePage() {
             </span>
             <span className="flex items-center gap-2 font-medium text-[#171918]">
               <CheckCircle2 className="h-4 w-4 text-[#163C32]" />
-              Pay ₹{depPrice.toLocaleString('en-IN')} Now · Rest Later
+              Pay ₹1,000 Now · Rest Later
             </span>
             <span className="flex items-center gap-2 font-medium text-[#171918]">
               <Users className="h-4 w-4 text-[#163C32]" />
-              Auto {groupThreshold}+ Group Discount
+              Flat ₹6,200 Rate Per Person
             </span>
           </div>
           <Link
@@ -579,7 +579,7 @@ export default async function HomePage() {
                 <h3 className="font-bold text-base text-[#171918]">Round-trip AC coach travel</h3>
               </div>
               <p className="text-xs text-[#646864] pl-7.5 leading-relaxed">
-                Round-trip road journey from Mathura (NH-2) to Kasol, Manali, Solang Valley, and return.
+                Round-trip road journey from GLA University, Mathura to Kasol, Manali, Solang Valley, and return.
               </p>
             </div>
 

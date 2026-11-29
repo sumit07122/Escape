@@ -343,7 +343,7 @@ export default function AdminTransportPage() {
               <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-white/5 space-y-2 text-xs text-stone-300">
                 <div className="flex justify-between">
                   <span className="text-stone-400">Route:</span>
-                  <span className="font-semibold text-white">Mathura (NH-2) → Kasol → Manali → Return</span>
+                  <span className="font-semibold text-white">GLA University, Mathura → Kasol → Manali → Return</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-stone-400">Passenger Capacity:</span>
@@ -362,7 +362,7 @@ export default function AdminTransportPage() {
 
             <div className="pt-2 border-t border-white/10 flex items-center justify-between">
               <span className="text-[11px] text-stone-400">
-                Reporting: <strong className="text-white">Near Main Gate (NH-2)</strong>
+                Reporting: <strong className="text-white">GLA University, Mathura</strong>
               </span>
               <Link
                 href="/admin/buses"
@@ -593,7 +593,7 @@ export default function AdminTransportPage() {
                     type="tel"
                     value={addForm.driverPhone}
                     onChange={(e) => setAddForm({ ...addForm, driverPhone: e.target.value })}
-                    placeholder="e.g. 8126854850"
+                    placeholder="e.g. 7668972054"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-stone-900 border border-white/10 text-white font-mono placeholder-stone-500 focus:outline-none focus:border-sky-500"
                   />
                 </div>

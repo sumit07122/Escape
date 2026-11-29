@@ -102,18 +102,18 @@ async function handleUpdateSettings(request: NextRequest) {
               configSyncUpdates.emergencyHelplines = numbers;
             }
           } catch {
-            cleanValue = JSON.stringify(['8126854850', '6398412828']);
-            configSyncUpdates.emergencyHelplines = ['8126854850', '6398412828'];
+            cleanValue = JSON.stringify(['7668972054', '6398412828']);
+            configSyncUpdates.emergencyHelplines = ['7668972054', '6398412828'];
           }
         }
 
         // Map setting keys to TripConfig properties
         if (item.key === 'trip_name') configSyncUpdates.tripTitle = cleanValue;
         if (item.key === 'trip_subtitle') configSyncUpdates.subtitle = cleanValue;
-        if (item.key === 'price_single') configSyncUpdates.packagePrice = Number(cleanValue) || 6199;
-        if (item.key === 'price_group') configSyncUpdates.groupPackagePrice = Number(cleanValue) || 5800;
+        if (item.key === 'price_single') configSyncUpdates.packagePrice = Number(cleanValue) || 6200;
+        if (item.key === 'price_group') configSyncUpdates.groupPackagePrice = Number(cleanValue) || 6200;
         if (item.key === 'price_reservation') configSyncUpdates.depositPrice = Number(cleanValue) || 1000;
-        if (item.key === 'group_size_threshold') configSyncUpdates.groupSizeThreshold = Number(cleanValue) || 3;
+        if (item.key === 'group_size_threshold') configSyncUpdates.groupSizeThreshold = Number(cleanValue) || 9999;
         if (item.key === 'departure_date') configSyncUpdates.departureDate = cleanValue;
         if (item.key === 'return_date') configSyncUpdates.returnDate = cleanValue;
         if (item.key === 'reporting_time') configSyncUpdates.reportingTime = cleanValue;

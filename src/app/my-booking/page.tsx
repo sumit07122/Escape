@@ -64,7 +64,7 @@ function BookingTrackerContent() {
           My Trip & Boarding Pass
         </h1>
         <p className="text-xs text-[#646864] max-w-md mx-auto">
-          Access your confirmed seat reservation, view your QR boarding pass, and prepare for departure near Main Gate (NH-2), Mathura.
+          Access your confirmed seat reservation, view your QR boarding pass, and prepare for departure at GLA University, Mathura.
         </p>
         <div className="pt-2">
           <Link
@@ -227,7 +227,7 @@ function BookingTrackerContent() {
 
                     <div className="space-y-1 text-xs text-[#646864]">
                       <p><strong>Coach:</strong> {booking.bus?.busNumber || 'Bus 01'}</p>
-                      <p><strong>Reporting:</strong> Main Gate (NH-2), Mathura (04:30 PM)</p>
+                      <p><strong>Reporting:</strong> GLA University, Mathura (12:00 PM)</p>
                       <p><strong>Booking Deposit:</strong> ₹{booking.reservationAmount?.toLocaleString('en-IN')} | <strong>Booking Balance Due:</strong> ₹{booking.remainingBalance?.toLocaleString('en-IN')}</p>
                       {t.ticket?.qrToken && (
                         <Link

@@ -231,7 +231,7 @@ export default function AdminSettingsPage() {
               <input
                 type="number"
                 min="1000"
-                value={getSettingValue('price_group', '5800')}
+                value={getSettingValue('price_group', '6200')}
                 onChange={(e) => handleValueChange('price_group', e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-white/15 text-white font-bold text-xs focus:border-amber-400 focus:outline-none font-mono"
               />
@@ -332,7 +332,7 @@ export default function AdminSettingsPage() {
               <label className="text-xs font-bold text-stone-300 block">Pickup & Boarding Location</label>
               <input
                 type="text"
-                value={getSettingValue('pickup_location', 'Near Main Gate (NH-2), Mathura')}
+                value={getSettingValue('pickup_location', 'GLA University, Mathura')}
                 onChange={(e) => handleValueChange('pickup_location', e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-white/15 text-white text-xs focus:border-amber-400 focus:outline-none"
               />
@@ -380,7 +380,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={getSettingValue('announcement_banner')}
                 onChange={(e) => handleValueChange('announcement_banner', e.target.value)}
-                placeholder="e.g. Reporting time updated: Buses will depart from NH-2 gate at 8:00 PM sharp."
+                placeholder="e.g. Reporting time update: Reporting at GLA University from 12:00 PM; departure at 1:30 PM sharp."
                 className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-white/15 text-white text-xs focus:border-amber-400 focus:outline-none"
               />
             </div>
@@ -391,9 +391,9 @@ export default function AdminSettingsPage() {
               </label>
               <input
                 type="text"
-                value={formatHelplinesDisplay(getSettingValue('emergency_helplines', '["6398412828","8126854850"]'))}
+                value={formatHelplinesDisplay(getSettingValue('emergency_helplines', '["7668972054","6398412828"]'))}
                 onChange={(e) => handleValueChange('emergency_helplines', e.target.value)}
-                placeholder="e.g. 6398412828, 8126854850"
+                placeholder="e.g. 7668972054, 6398412828"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-white/15 text-white text-xs font-mono focus:border-amber-400 focus:outline-none"
               />
               <p className="text-[10px] text-stone-500">

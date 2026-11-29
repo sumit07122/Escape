@@ -74,7 +74,7 @@ export default function ContactPage() {
                 SUPPORT DESK
               </span>
               <h3 className="text-xl font-bold text-white">Trip Support Team</h3>
-              <p className="text-xs text-zinc-400">Payments, receipts & referrals</p>
+              <p className="text-xs text-zinc-400">Payments, receipts & bookings</p>
             </div>
           </div>
 
