@@ -236,6 +236,31 @@ export default function UpiPaymentModal({
             </div>
           </div>
 
+          {/* 4-Step Payment Procedure Stepper */}
+          <div className="p-3 rounded-2xl bg-[#F0EDE6] border border-[#DDD7CD] space-y-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#163C32] block">
+              Payment Procedure:
+            </span>
+            <div className="grid grid-cols-4 gap-1.5 text-center text-[10px]">
+              <div className="p-1.5 rounded-xl bg-white border border-[#E2DDD3]">
+                <span className="w-4 h-4 rounded-full bg-[#163C32] text-white flex items-center justify-center text-[9px] font-bold mx-auto mb-1">1</span>
+                <span className="font-bold text-[#171918] block leading-tight">Scan / Tap</span>
+              </div>
+              <div className="p-1.5 rounded-xl bg-white border border-[#E2DDD3]">
+                <span className="w-4 h-4 rounded-full bg-[#163C32] text-white flex items-center justify-center text-[9px] font-bold mx-auto mb-1">2</span>
+                <span className="font-bold text-[#171918] block leading-tight">Pay ₹1,000</span>
+              </div>
+              <div className="p-1.5 rounded-xl bg-white border border-[#E2DDD3]">
+                <span className="w-4 h-4 rounded-full bg-[#163C32] text-white flex items-center justify-center text-[9px] font-bold mx-auto mb-1">3</span>
+                <span className="font-bold text-[#171918] block leading-tight">Copy UTR</span>
+              </div>
+              <div className="p-1.5 rounded-xl bg-[#163C32]/10 border border-[#163C32]/25">
+                <span className="w-4 h-4 rounded-full bg-emerald-700 text-white flex items-center justify-center text-[9px] font-bold mx-auto mb-1">4</span>
+                <span className="font-extrabold text-[#163C32] block leading-tight">Submit UTR</span>
+              </div>
+            </div>
+          </div>
+
           {/* Dynamic High-Contrast QR Code Container */}
           <div className="text-center space-y-3.5 bg-white p-5 rounded-2xl border border-[#E2DDD3] shadow-xs">
             <div className="flex items-center justify-center gap-2">

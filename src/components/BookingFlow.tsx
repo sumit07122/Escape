@@ -1460,6 +1460,68 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
               </div>
             </div>
 
+            {/* Official 4-Step Payment Procedure Guide Card */}
+            <div className="p-4 rounded-2xl bg-[#F7F5EF] border border-[#D8D2C4] space-y-3 text-xs">
+              <div className="flex items-center justify-between border-b border-[#D8D2C4] pb-2">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#163C32] flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                  Official UPI Reservation Procedure (4 Steps)
+                </span>
+                <span className="text-[9px] font-bold text-emerald-800 bg-emerald-100/90 px-2 py-0.5 rounded-full border border-emerald-200">
+                  Zero Commission
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-[#171918]">
+                <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD3] space-y-0.5">
+                  <div className="flex items-center gap-1.5 font-black text-[#163C32]">
+                    <span className="w-4 h-4 rounded-full bg-[#163C32] text-white flex items-center justify-center text-[9px] font-black shrink-0">1</span>
+                    <span>Scan QR or Open App</span>
+                  </div>
+                  <p className="text-[10px] text-[#646864] pl-5 leading-tight">
+                    Tap PhonePe, Google Pay, Paytm, or scan the dynamic QR on screen.
+                  </p>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD3] space-y-0.5">
+                  <div className="flex items-center gap-1.5 font-black text-[#163C32]">
+                    <span className="w-4 h-4 rounded-full bg-[#163C32] text-white flex items-center justify-center text-[9px] font-black shrink-0">2</span>
+                    <span>Pay ₹1,000 Deposit</span>
+                  </div>
+                  <p className="text-[10px] text-[#646864] pl-5 leading-tight">
+                    Pay advance deposit of ₹1,000 per seat to coordinator account.
+                  </p>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD3] space-y-0.5">
+                  <div className="flex items-center gap-1.5 font-black text-[#163C32]">
+                    <span className="w-4 h-4 rounded-full bg-[#163C32] text-white flex items-center justify-center text-[9px] font-black shrink-0">3</span>
+                    <span>Copy 12-Digit UTR</span>
+                  </div>
+                  <p className="text-[10px] text-[#646864] pl-5 leading-tight">
+                    Copy the 12-digit numeric UPI Ref / UTR number from bank receipt.
+                  </p>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white border border-[#E2DDD3] space-y-0.5">
+                  <div className="flex items-center gap-1.5 font-black text-[#163C32]">
+                    <span className="w-4 h-4 rounded-full bg-[#163C32] text-white flex items-center justify-center text-[9px] font-black shrink-0">4</span>
+                    <span>Instant Seat Confirmation</span>
+                  </div>
+                  <p className="text-[10px] text-[#646864] pl-5 leading-tight">
+                    Submit UTR to lock your seat permanently and get digital QR pass.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[10.5px] text-amber-900 font-medium flex items-center gap-2">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <span>
+                  <strong>Strict Policy:</strong> Seats are <strong>ONLY booked and locked</strong> after your ₹1,000 deposit is verified. Unpaid attempts remain in available pool.
+                </span>
+              </div>
+            </div>
+
             {paymentError && (
               <div className="p-3 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2 text-red-700 text-xs">
                 <AlertCircle className="w-4 h-4 shrink-0" />

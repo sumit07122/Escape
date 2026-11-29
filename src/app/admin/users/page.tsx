@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   CalendarDays, Mail, Phone, RefreshCw, Search, Ticket, Users,
   Trash2, Edit3, UserPlus, X, Check, AlertTriangle, ShieldCheck,
-  MessageCircle, Sparkles, LogIn, Key, KeyRound, ExternalLink
+  MessageCircle, Sparkles, LogIn, Key, KeyRound, ExternalLink, Clock
 } from 'lucide-react';
 
 interface RegisteredUser {
@@ -17,6 +17,8 @@ interface RegisteredUser {
   createdAt: string;
   updatedAt: string;
   _count: { bookings: number };
+  hasPendingBooking?: boolean;
+  bookingStatus?: 'CONFIRMED' | 'PENDING' | 'NONE';
   coupleId?: string | null;
   couplePartnerName?: string | null;
   couplePartnerPhone?: string | null;
@@ -518,13 +520,17 @@ export default function AdminUsersPage() {
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-950 text-pink-300 border border-pink-500/40 text-[10px] font-bold shadow-sm">
                         <span>💑 Couple ({user.coupleSeat ? `Seat ${user.coupleSeat}` : 'Confirmed'})</span>
                       </span>
-                    ) : user._count.bookings > 0 ? (
+                    ) : (user._count?.bookings || 0) > 0 || user.bookingStatus === 'CONFIRMED' ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
                         <Check className="w-2.5 h-2.5" /> Booked ({user._count.bookings})
                       </span>
+                    ) : user.hasPendingBooking || user.bookingStatus === 'PENDING' ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-950/80 text-amber-300 border border-amber-500/40 text-[10px] font-bold">
+                        <Clock className="w-2.5 h-2.5 text-amber-400" /> Pending Deposit (Unpaid)
+                      </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-500/30 text-[10px] font-bold">
-                        <Sparkles className="w-2.5 h-2.5" /> Interested Lead
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-900 text-stone-400 border border-white/10 text-[10px] font-bold">
+                        <Sparkles className="w-2.5 h-2.5 text-stone-500" /> Interested Lead
                       </span>
                     )}
                   </div>

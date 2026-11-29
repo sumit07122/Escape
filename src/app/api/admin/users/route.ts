@@ -57,11 +57,24 @@ export async function GET(request: NextRequest) {
           createdAt: true,
           updatedAt: true,
           bookings: {
-            select: { primaryPhone: true },
-            take: 1,
+            select: {
+              primaryPhone: true,
+              bookingStatus: true,
+              paymentStatus: true,
+            },
+            take: 5,
             orderBy: { createdAt: 'desc' },
           },
-          _count: { select: { bookings: true } },
+          _count: {
+            select: {
+              bookings: {
+                where: {
+                  bookingStatus: 'CONFIRMED',
+                  paymentStatus: 'PAID',
+                },
+              },
+            },
+          },
         },
       }),
     ]);
@@ -87,6 +100,7 @@ export async function GET(request: NextRequest) {
           },
         },
       },
+      orderBy: { createdAt: 'desc' },
     });
 
     const formattedUsers = users.map((u) => {
@@ -94,13 +108,32 @@ export async function GET(request: NextRequest) {
       const resolvedPhone = u.phone || u.bookings?.[0]?.primaryPhone || null;
       const isSystemPhoneEmail = u.email?.includes('@phone.himalayaescape.invalid');
 
-      // Find booking for this user
-      const userBooking = relatedBookings.find(
+      // Find all bookings for this user
+      const userBookings = relatedBookings.filter(
         (b) =>
           b.userId === u.id ||
           (cleanPhone && b.primaryPhone.includes(cleanPhone)) ||
           b.travellers.some((t) => cleanPhone && t.phone.includes(cleanPhone))
       );
+
+      // Confirmed bookings only (strict verification: status is CONFIRMED and payment is PAID)
+      const confirmedBookings = userBookings.filter(
+        (b) => b.bookingStatus === 'CONFIRMED' || b.paymentStatus === 'PAID'
+      );
+      // Pending unconfirmed checkouts
+      const pendingBookings = userBookings.filter(
+        (b) => b.bookingStatus === 'PENDING' && b.paymentStatus === 'PENDING'
+      );
+
+      const confirmedBooking = confirmedBookings[0] || null;
+      const latestBooking = userBookings[0] || null;
+
+      let bookingStatus: 'CONFIRMED' | 'PENDING' | 'NONE' = 'NONE';
+      if (confirmedBooking) {
+        bookingStatus = 'CONFIRMED';
+      } else if (pendingBookings.length > 0) {
+        bookingStatus = 'PENDING';
+      }
 
       let coupleId: string | null = null;
       let couplePartnerName: string | null = null;
@@ -108,26 +141,27 @@ export async function GET(request: NextRequest) {
       let coupleSeat: string | null = null;
       let bookingId: string | null = null;
 
-      if (userBooking) {
-        bookingId = userBooking.bookingId;
-        const notes = userBooking.notes || '';
+      // Couple ID and seat assignment ONLY for confirmed bookings
+      if (confirmedBooking) {
+        bookingId = confirmedBooking.bookingId;
+        const notes = confirmedBooking.notes || '';
         const isCoupleBooking =
           notes.includes('COUPLE ID:') ||
           notes.toLowerCase().includes('couple') ||
           notes.toLowerCase().includes('duo') ||
-          userBooking.travellersCount === 2;
+          confirmedBooking.travellersCount === 2;
 
         if (isCoupleBooking) {
           const match = notes.match(/COUPLE ID:\s*([A-Za-z0-9_-]+)/i);
-          coupleId = match ? match[1] : `CPL-${userBooking.bookingId.replace(/[^A-Za-z0-9]/g, '')}`;
+          coupleId = match ? match[1] : `CPL-${confirmedBooking.bookingId.replace(/[^A-Za-z0-9]/g, '')}`;
 
           // Find this user's traveller row and partner's traveller row
-          const myTraveller = userBooking.travellers.find(
+          const myTraveller = confirmedBooking.travellers.find(
             (t) =>
               (cleanPhone && t.phone.includes(cleanPhone)) ||
               (u.name && t.fullName.toLowerCase().includes(u.name.toLowerCase()))
           );
-          const partnerTraveller = userBooking.travellers.find((t) => t !== myTraveller);
+          const partnerTraveller = confirmedBooking.travellers.find((t) => t !== myTraveller);
 
           if (myTraveller) {
             coupleSeat = myTraveller.assignedSeatNumber || null;
@@ -135,14 +169,16 @@ export async function GET(request: NextRequest) {
           if (partnerTraveller) {
             couplePartnerName = partnerTraveller.fullName;
             couplePartnerPhone = partnerTraveller.phone;
-          } else if (userBooking.primaryTravellerName && userBooking.primaryTravellerName !== u.name) {
-            couplePartnerName = userBooking.primaryTravellerName;
-            couplePartnerPhone = userBooking.primaryPhone;
+          } else if (confirmedBooking.primaryTravellerName && confirmedBooking.primaryTravellerName !== u.name) {
+            couplePartnerName = confirmedBooking.primaryTravellerName;
+            couplePartnerPhone = confirmedBooking.primaryPhone;
           }
         }
+      } else if (latestBooking) {
+        bookingId = latestBooking.bookingId;
       }
 
-      const totalBookings = Math.max(u._count.bookings, userBooking ? 1 : 0);
+      const totalConfirmedBookings = Math.max(u._count.bookings, confirmedBookings.length);
 
       return {
         id: u.id,
@@ -153,7 +189,9 @@ export async function GET(request: NextRequest) {
         role: u.role,
         createdAt: u.createdAt,
         updatedAt: u.updatedAt,
-        _count: { bookings: totalBookings },
+        _count: { bookings: totalConfirmedBookings },
+        hasPendingBooking: pendingBookings.length > 0 && totalConfirmedBookings === 0,
+        bookingStatus,
         coupleId,
         couplePartnerName,
         couplePartnerPhone,

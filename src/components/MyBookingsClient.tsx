@@ -6,7 +6,7 @@ import {
   Bus, User, Ticket, Calendar, MapPin, CheckCircle2,
   Clock, AlertCircle, ArrowRight, Loader2, Sparkles,
   Phone, Printer, ExternalLink, Mountain, Heart, Trophy,
-  Dice5, CloudSnow, Sun, Share2
+  Dice5, CloudSnow, Sun, Share2, Lock, MessageCircle
 } from 'lucide-react';
 import { CONTACT_INFO } from '@/lib/constants';
 import PackingChecklist from '@/components/PackingChecklist';
@@ -446,10 +446,45 @@ export default function MyBookingsClient({ initialConfig }: { initialConfig?: an
                             : 'bg-amber-100 text-amber-800 border border-amber-300'
                         }`}
                       >
-                        {booking.bookingStatus}
+                        {isConfirmed
+                          ? 'CONFIRMED & BOOKED'
+                          : booking.bookingStatus === 'CANCELLED'
+                          ? 'CANCELLED'
+                          : 'PAYMENT PENDING (UNCONFIRMED)'}
                       </span>
                     </div>
                   </div>
+
+                  {/* Payment Pending Alert Banner */}
+                  {!isConfirmed && booking.bookingStatus !== 'CANCELLED' && (
+                    <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 space-y-2 text-xs">
+                      <div className="flex items-center gap-2 font-bold text-amber-900">
+                        <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                        <span>Advance Reservation Deposit (₹1,000) Not Received Yet</span>
+                      </div>
+                      <p className="text-[11.5px] text-amber-800 leading-relaxed">
+                        Your seat allocation is <strong>NOT confirmed</strong> because payment confirmation is pending. Your seat is not locked until you complete the UPI payment and verify your 12-digit UTR.
+                      </p>
+                      <div className="pt-1 flex items-center gap-2 flex-wrap">
+                        <Link
+                          href="/book"
+                          className="px-3.5 py-1.5 rounded-xl bg-[#D87945] hover:bg-[#C26735] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1"
+                        >
+                          <span>Complete Deposit Payment (₹1,000)</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                        <a
+                          href={`https://wa.me/917017936338?text=${encodeURIComponent(`Hi Sumit! I need to verify payment for booking #${booking.bookingId}.`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-xs transition flex items-center gap-1"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>WhatsApp Coordinator (+91 7017936338)</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Duo Explorers Pass Badge if 2 seats */}
                   {booking.travellersCount === 2 && (
@@ -473,18 +508,22 @@ export default function MyBookingsClient({ initialConfig }: { initialConfig?: an
 
                     <div className="p-4 rounded-2xl bg-[#F7F5EF] border border-[#D8D2C4]">
                       <span className="text-[#646864] block font-semibold">Reserved Seat(s)</span>
-                      <p className="font-black text-[#163C32] text-base mt-1">
+                      <p className={`font-black text-base mt-1 ${isConfirmed ? 'text-[#163C32]' : 'text-amber-700'}`}>
                         {assignedSeats ? `Seat ${assignedSeats}` : 'Seat Pending'}
                       </p>
-                      <p className="text-[11px] text-[#646864]">{booking.travellersCount} Passenger(s)</p>
+                      <p className="text-[11px] text-[#646864]">
+                        {isConfirmed ? `${booking.travellersCount} Passenger(s)` : 'Awaiting payment lock'}
+                      </p>
                     </div>
 
                     <div className="p-4 rounded-2xl bg-[#F7F5EF] border border-[#D8D2C4]">
                       <span className="text-[#646864] block font-semibold">Deposit Paid</span>
-                      <p className="font-bold text-emerald-700 text-base mt-1">
-                        ₹{booking.reservationAmount?.toLocaleString('en-IN')}
+                      <p className={`font-bold text-base mt-1 ${isConfirmed ? 'text-emerald-700' : 'text-amber-700'}`}>
+                        {isConfirmed ? `₹${booking.reservationAmount?.toLocaleString('en-IN')}` : '₹0 (Pending)'}
                       </p>
-                      <p className="text-[10px] text-[#646864]">Online Confirmation</p>
+                      <p className="text-[10px] text-[#646864]">
+                        {isConfirmed ? 'Online Confirmation' : 'Awaiting 12-Digit UTR'}
+                      </p>
                     </div>
 
                     <div className="p-4 rounded-2xl bg-[#FFF9F5] border border-[#E8D0C0]">
@@ -519,7 +558,7 @@ export default function MyBookingsClient({ initialConfig }: { initialConfig?: an
                               </p>
                             </div>
 
-                            {ticketToken ? (
+                            {isConfirmed && ticketToken ? (
                               <Link
                                 href={`/ticket/${ticketToken}`}
                                 className="px-3.5 py-2 rounded-xl bg-[#163C32] hover:bg-[#0F2A23] text-white font-bold text-xs shadow-sm flex items-center gap-1.5 shrink-0 transition-colors"
@@ -528,7 +567,10 @@ export default function MyBookingsClient({ initialConfig }: { initialConfig?: an
                                 <span>View Pass</span>
                               </Link>
                             ) : (
-                              <span className="text-[11px] font-bold text-[#646864]">Pass Processing</span>
+                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+                                <Lock className="w-3 h-3 text-amber-700 shrink-0" />
+                                <span>Pass Unlocks on Payment</span>
+                              </div>
                             )}
                           </div>
                         );

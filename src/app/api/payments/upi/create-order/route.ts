@@ -192,54 +192,70 @@ export async function POST(request: NextRequest) {
     // Safely resolve/verify user in db to avoid Booking_userId_fkey constraint violation
     let resolvedUserId: string | null = null;
     if (customerUser?.id) {
-      const existingUser = await db.user.findUnique({ where: { id: customerUser.id } });
-      if (existingUser) {
-        resolvedUserId = existingUser.id;
-      } else {
+      try {
+        const existingUser = await db.user.findUnique({ where: { id: customerUser.id } });
+        if (existingUser) {
+          resolvedUserId = existingUser.id;
+        }
+      } catch (err) {
+        console.warn('User lookup warning:', err);
+      }
+
+      if (!resolvedUserId) {
         // Fallback: check by email or phone, or create the user record
-        const fallbackUser = await db.user.findFirst({
-          where: {
-            OR: [
-              customerUser.phone ? { phone: customerUser.phone } : undefined,
-              customerUser.email ? { email: customerUser.email } : undefined,
-              primaryTraveller.phone ? { phone: primaryTraveller.phone } : undefined,
-              primaryTraveller.email ? { email: primaryTraveller.email } : undefined,
-            ].filter(Boolean) as any[],
-          },
-        });
-        if (fallbackUser) {
-          resolvedUserId = fallbackUser.id;
-        } else {
-          try {
+        try {
+          const fallbackUser = await db.user.findFirst({
+            where: {
+              OR: [
+                customerUser.phone ? { phone: customerUser.phone } : undefined,
+                customerUser.email ? { email: customerUser.email } : undefined,
+                primaryTraveller.phone ? { phone: primaryTraveller.phone } : undefined,
+                primaryTraveller.email ? { email: primaryTraveller.email } : undefined,
+              ].filter(Boolean) as any[],
+            },
+          });
+          if (fallbackUser) {
+            resolvedUserId = fallbackUser.id;
+          } else {
+            const cleanPhone = customerUser.phone || primaryTraveller.phone || null;
+            const cleanEmail = customerUser.email || primaryTraveller.email || (cleanPhone ? `${cleanPhone}@phone.himalayaescape.invalid` : `${Date.now()}@user.himalayaescape.invalid`);
             const newUser = await db.user.create({
               data: {
-                id: customerUser.id,
                 name: customerUser.name || primaryTraveller.fullName || 'Lead Traveller',
-                email: customerUser.email || primaryTraveller.email || `${customerUser.phone || primaryTraveller.phone || Date.now()}@phone.himalayaescape.invalid`,
-                phone: customerUser.phone || primaryTraveller.phone || null,
-                role: 'STUDENT',
+                email: cleanEmail,
+                phone: cleanPhone,
+                role: 'USER',
               },
             });
             resolvedUserId = newUser.id;
-          } catch {
+          }
+        } catch (createErr) {
+          console.warn('Fallback user creation notice:', createErr);
+          try {
             const retryUser = await db.user.findFirst({
               where: {
                 OR: [
                   customerUser.email ? { email: customerUser.email } : undefined,
                   customerUser.phone ? { phone: customerUser.phone } : undefined,
+                  primaryTraveller.phone ? { phone: primaryTraveller.phone } : undefined,
+                  primaryTraveller.email ? { email: primaryTraveller.email } : undefined,
                 ].filter(Boolean) as any[],
               },
             });
             resolvedUserId = retryUser ? retryUser.id : null;
-          }
+          } catch {}
         }
       }
     }
 
     // Double-check verification before booking creation
     if (resolvedUserId) {
-      const verifiedUser = await db.user.findUnique({ where: { id: resolvedUserId }, select: { id: true } });
-      if (!verifiedUser) resolvedUserId = null;
+      try {
+        const verifiedUser = await db.user.findUnique({ where: { id: resolvedUserId }, select: { id: true } });
+        if (!verifiedUser) resolvedUserId = null;
+      } catch {
+        resolvedUserId = null;
+      }
     }
 
     // Auto-register Partner 2 / additional travellers in db.user for complete lead & account tracking
@@ -260,7 +276,7 @@ export async function POST(request: NextRequest) {
               name: p2.fullName,
               phone: p2.phone || null,
               email: p2.email || `${p2.phone || Date.now()}@phone.himalayaescape.invalid`,
-              role: 'STUDENT',
+              role: 'USER',
             },
           });
         }
@@ -328,16 +344,25 @@ export async function POST(request: NextRequest) {
         },
       });
     } catch (createErr: any) {
-      if (String(createErr?.message).includes('Booking_userId_fkey') || String(createErr?.message).includes('foreign key constraint')) {
+      if (
+        createErr?.code === 'P2003' ||
+        String(createErr?.message).includes('Booking_userId_fkey') ||
+        String(createErr?.message).toLowerCase().includes('foreign key')
+      ) {
         console.warn('Auto-healing Booking_userId_fkey constraint: falling back to userId = null');
-        booking = await db.booking.create({
-          data: { ...bookingPayload, userId: null },
-          include: {
-            travellers: true,
-            payments: true,
-            bus: true,
-          },
-        });
+        try {
+          booking = await db.booking.create({
+            data: { ...bookingPayload, userId: null },
+            include: {
+              travellers: true,
+              payments: true,
+              bus: true,
+            },
+          });
+        } catch (fallbackErr: any) {
+          console.error('Fallback booking creation error:', fallbackErr);
+          throw fallbackErr;
+        }
       } else {
         throw createErr;
       }
