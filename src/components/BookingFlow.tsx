@@ -3,17 +3,28 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Script from 'next/script';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { toast } from 'sonner';
+import confetti from 'canvas-confetti';
 import {
   User, CheckCircle2, ArrowRight,
   Loader2, AlertCircle, UserCheck, Sparkles, ShieldCheck,
   ChevronDown, ChevronUp, Users, Bus, Clock, Heart, X
 } from 'lucide-react';
 import BusSeatMap from './BusSeatMap';
-import GoogleContactsImportModal from '@/components/booking/GoogleContactsImportModal';
-import UpiPaymentModal, { UpiOrderData } from '@/components/booking/UpiPaymentModal';
+import type { UpiOrderData } from '@/components/booking/UpiPaymentModal';
 import { SittingPreference, TravellerInput, BookingPricing } from '@/types';
 import { TripConfigData, DEFAULT_TRIP_CONFIG } from '@/lib/trip-config-shared';
 import SeatHoldTimer from './SeatHoldTimer';
+
+const GoogleContactsImportModal = dynamic(
+  () => import('@/components/booking/GoogleContactsImportModal'),
+  { ssr: false }
+);
+const UpiPaymentModal = dynamic(
+  () => import('@/components/booking/UpiPaymentModal'),
+  { ssr: false }
+);
 
 declare global {
   interface Window {
@@ -539,6 +550,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
       console.error(err);
       const msg = err instanceof Error ? err.message : 'Payment process interrupted';
       setPaymentError(msg);
+      toast.error(msg);
       setIsProcessingPayment(false);
     }
   };
@@ -547,11 +559,10 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
     setActiveUpiOrder(null);
     setConfirmedBooking(confirmationData.booking || confirmationData);
     setCurrentStep(4);
-    if (typeof window !== 'undefined' && (window as any).confetti) {
-      try {
-        (window as any).confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-      } catch {}
-    }
+    toast.success('Seat reservation confirmed! Your QR boarding pass is ready.');
+    try {
+      confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+    } catch {}
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -570,13 +581,15 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
 
       setConfirmedBooking(data.booking);
       setCurrentStep(4);
+      toast.success('Payment verified! Welcome to Himalayan Escape 2026.');
 
-      if (typeof window.confetti === 'function') {
-        window.confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-      }
+      try {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      } catch {}
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Verification failed';
       setPaymentError(msg);
+      toast.error(msg);
     } finally {
       setIsProcessingPayment(false);
     }

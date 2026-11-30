@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import { toast } from 'sonner';
 import {
   Sparkles,
   Trophy,
@@ -269,9 +272,17 @@ export default function RoadTripGames() {
         next = prev.filter((item) => item !== id);
       } else {
         next = [...prev, id];
-        // Trigger small celebration if reaching multiple lines
+        // Trigger celebration if reaching multiple lines
         if (next.length === 4 || next.length === 8 || next.length === 12 || next.length === 16) {
           setBingoCelebration(true);
+          try {
+            confetti({ particleCount: next.length === 16 ? 150 : 75, spread: 70, origin: { y: 0.65 } });
+          } catch {}
+          toast.success(
+            next.length === 16
+              ? 'FULL HOUSE! You completed every Mountain Bingo milestone!'
+              : `Bingo Milestone! ${next.length}/16 spotted on the road!`
+          );
           setTimeout(() => setBingoCelebration(false), 3500);
         }
       }
@@ -308,8 +319,10 @@ export default function RoadTripGames() {
     if (isCorrect) {
       setTriviaScore((s) => s + 1);
       setStreak((st) => st + 1);
+      toast.success('Spot on! +1 Mountain Lore Point');
     } else {
       setStreak(0);
+      toast.info('Not quite! Check the mountain fun fact below.');
     }
   };
 
@@ -320,6 +333,9 @@ export default function RoadTripGames() {
       setCurrentTriviaIdx((prev) => prev + 1);
     } else {
       setQuizFinished(true);
+      try {
+        confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+      } catch {}
     }
   };
 
@@ -423,8 +439,16 @@ export default function RoadTripGames() {
       {/* ======================================================== */}
       {/* TAB 1: MOUNTAIN BUS BINGO                                */}
       {/* ======================================================== */}
-      {activeTab === 'bingo' && (
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-[#D8D2C4] shadow-xs space-y-6 animate-in fade-in">
+      <AnimatePresence mode="wait">
+        {activeTab === 'bingo' && (
+          <motion.div
+            key="bingo"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.25 }}
+            className="bg-white rounded-3xl p-5 sm:p-7 border border-[#D8D2C4] shadow-xs space-y-6"
+          >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D8D2C4] pb-4">
             <div>
               <span className="text-[10px] font-bold text-[#D87945] uppercase tracking-wider block">
@@ -526,14 +550,21 @@ export default function RoadTripGames() {
               First row to blackout gets Aux cord control for 1 hour!
             </span>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* ======================================================== */}
       {/* TAB 2: HIMACHAL TRIVIA QUIZ                             */}
       {/* ======================================================== */}
       {activeTab === 'trivia' && (
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-[#D8D2C4] shadow-xs space-y-6 animate-in fade-in">
+        <motion.div
+          key="trivia"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.25 }}
+          className="bg-white rounded-3xl p-5 sm:p-7 border border-[#D8D2C4] shadow-xs space-y-6"
+        >
           {!quizFinished ? (
             <div className="space-y-5">
               {/* Question Header & Streak */}
@@ -667,14 +698,21 @@ export default function RoadTripGames() {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
 
       {/* ======================================================== */}
       {/* TAB 3: ANTAKSHARI & CABIN ICEBREAKER WHEEL              */}
       {/* ======================================================== */}
       {activeTab === 'wheel' && (
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-[#D8D2C4] shadow-xs space-y-6 animate-in fade-in">
+        <motion.div
+          key="wheel"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.25 }}
+          className="bg-white rounded-3xl p-5 sm:p-7 border border-[#D8D2C4] shadow-xs space-y-6"
+        >
           {/* Submode Switcher */}
           <div className="flex items-center justify-center gap-2 border-b border-[#D8D2C4] pb-4">
             <button
@@ -793,11 +831,12 @@ export default function RoadTripGames() {
                     <span>{isSpinning ? 'Drawing Prompt...' : 'DRAW NEXT BUS ICEBREAKER'}</span>
                   </button>
                 </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+                  </>
+                )}
+              </div>
+            </motion.div>
+          )}
+      </AnimatePresence>
 
       {/* Booking Quick Link CTA */}
       <div className="p-5 rounded-3xl bg-[#163C32] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -809,7 +848,7 @@ export default function RoadTripGames() {
             Ready to experience Kasol & Manali in person?
           </h3>
           <p className="text-xs text-white/70">
-            Guaranteed seats, 4-star river stays, DJ bonfire & Solang adventure starting at ₹1,000 deposit.
+            Guaranteed seats, Kasol riverside camps & Manali hotel stay, DJ bonfire & Solang adventure starting at ₹1,000 deposit.
           </p>
         </div>
         <Link

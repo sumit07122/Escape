@@ -20,6 +20,7 @@ import HomeScenicCarousel from '@/components/HomeScenicCarousel';
 import DestinationCarousel from '@/components/DestinationCarousel';
 import SnowEffect from '@/components/SnowEffect';
 import MountainWeatherWidget from '@/components/MountainWeatherWidget';
+import { FadeInView } from '@/components/MotionPrimitives';
 
 export default async function HomePage() {
   const [availability, activeBusCount, cookieStore] = await Promise.all([
@@ -236,7 +237,7 @@ export default async function HomePage() {
       {/* ======================================================== */}
       <section id="pricing" className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6 scroll-mt-24">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-8 space-y-2.5">
+        <FadeInView className="text-center max-w-2xl mx-auto mb-8 space-y-2.5">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#163C32]/15 bg-[#edf3ef] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#163C32]">
             <Tag className="h-3.5 w-3.5 text-[#D87945]" />
             Transparent Expedition Pricing
@@ -247,7 +248,7 @@ export default async function HomePage() {
           <p className="text-sm sm:text-base text-[#646864] leading-relaxed">
             Lock your seat with a ₹{depPrice.toLocaleString('en-IN')} advance deposit today. Flat ₹{soloPrice.toLocaleString('en-IN')} all-inclusive per traveller. Pay the remaining ₹{soloBalance.toLocaleString('en-IN')} balance before boarding.
           </p>
-        </div>
+        </FadeInView>
 
         {/* Pricing Cards Grid */}
         <div className="grid gap-6 lg:grid-cols-2 items-stretch">
