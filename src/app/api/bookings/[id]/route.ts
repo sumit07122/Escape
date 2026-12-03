@@ -65,7 +65,7 @@ export async function GET(
     if (!isAuthorized && verifyPhone) {
       const cleanInput = verifyPhone.replace(/[^0-9]/g, '');
       const cleanStored = booking.primaryPhone.replace(/[^0-9]/g, '');
-      if (cleanInput && cleanStored && cleanInput.slice(-10) === cleanStored.slice(-10)) {
+      if (cleanInput.length >= 10 && cleanStored.length >= 10 && cleanInput.slice(-10) === cleanStored.slice(-10)) {
         isAuthorized = true;
       }
     }

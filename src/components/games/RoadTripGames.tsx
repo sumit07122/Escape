@@ -272,6 +272,7 @@ export default function RoadTripGames() {
         next = prev.filter((item) => item !== id);
       } else {
         next = [...prev, id];
+        // Trigger small celebration if reaching multiple lines
         // Trigger celebration if reaching multiple lines
         if (next.length === 4 || next.length === 8 || next.length === 12 || next.length === 16) {
           setBingoCelebration(true);
@@ -831,11 +832,11 @@ export default function RoadTripGames() {
                     <span>{isSpinning ? 'Drawing Prompt...' : 'DRAW NEXT BUS ICEBREAKER'}</span>
                   </button>
                 </div>
-                  </>
-                )}
-              </div>
-            </motion.div>
-          )}
+              </>
+            )}
+          </div>
+        </motion.div>
+      )}
       </AnimatePresence>
 
       {/* Booking Quick Link CTA */}

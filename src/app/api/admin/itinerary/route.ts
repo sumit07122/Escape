@@ -9,8 +9,8 @@ async function checkAdminAuth(request: NextRequest) {
   if (admin) return admin;
 
   const adminSecretHeader = request.headers.get('x-admin-secret');
-  const expectedSecret = process.env.ADMIN_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET || 'Trip@2026';
-  if (adminSecretHeader && adminSecretHeader === expectedSecret) {
+  const expectedSecret = process.env.ADMIN_SECRET;
+  if (expectedSecret && adminSecretHeader && adminSecretHeader === expectedSecret) {
     return { name: 'System Coordinator', email: 'admin@glaescape.in', role: 'SUPER_ADMIN' };
   }
   return null;

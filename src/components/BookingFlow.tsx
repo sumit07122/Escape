@@ -559,6 +559,11 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
     setActiveUpiOrder(null);
     setConfirmedBooking(confirmationData.booking || confirmationData);
     setCurrentStep(4);
+    if (typeof window !== 'undefined' && (window as any).confetti) {
+      try {
+        (window as any).confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      } catch {}
+    }
     toast.success('Seat reservation confirmed! Your QR boarding pass is ready.');
     try {
       confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
@@ -583,6 +588,9 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
       setCurrentStep(4);
       toast.success('Payment verified! Welcome to Himalayan Escape 2026.');
 
+      if (typeof window.confetti === 'function') {
+        window.confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      }
       try {
         confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
       } catch {}

@@ -2,16 +2,16 @@ export const dynamic = 'force-dynamic';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { logErrorToSupabase, fetchRecentErrorsFromSupabase } from '@/lib/supabase';
-import { db } from '@/lib/db';
 import { cleanExpiredHolds } from '@/lib/server-utils';
+import { getAdminSessionFromRequest } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
-    const message = String(body.message || 'Unknown runtime error').trim();
-    const stack = body.stack ? String(body.stack) : null;
-    const source = String(body.source || 'CLIENT_RUNTIME');
-    const path = String(body.path || '/');
+    const message = String(body.message || 'Unknown runtime error').trim().slice(0, 1000);
+    const stack = body.stack ? String(body.stack).slice(0, 4000) : null;
+    const source = String(body.source || 'CLIENT_RUNTIME').slice(0, 100);
+    const path = String(body.path || '/').slice(0, 300);
     const userAgent = request.headers.get('user-agent') || body.userAgent || null;
     const metadata = body.metadata || {};
 
@@ -85,8 +85,12 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const admin = await getAdminSessionFromRequest(request);
+    if (!admin) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const recentErrors = await fetchRecentErrorsFromSupabase(60);
     const openCount = recentErrors.filter((e) => e.status === 'OPEN').length;
     return NextResponse.json({ success: true, errors: recentErrors, openCount });
@@ -97,6 +101,10 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
+    const admin = await getAdminSessionFromRequest(request);
+    if (!admin) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const body = await request.json().catch(() => ({}));
     const { action, errorId } = body;
 

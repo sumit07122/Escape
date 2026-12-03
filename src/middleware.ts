@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 async function isValidAdminToken(token: string, secret?: string): Promise<boolean> {
-  if (!token || typeof token !== 'string') return false;
+  if (!token || typeof token !== 'string' || !secret) return false;
   try {
     const parts = token.split('.');
     if (parts.length !== 2) return false;
@@ -14,30 +14,33 @@ async function isValidAdminToken(token: string, secret?: string): Promise<boolea
     const payload = JSON.parse(payloadStr);
     if (payload.exp && Date.now() > payload.exp) return false;
 
-    // If secret available, cryptographically verify HMAC-SHA256 signature
-    if (secret) {
-      const enc = new TextEncoder();
-      const key = await crypto.subtle.importKey(
-        'raw',
-        enc.encode(secret),
-        { name: 'HMAC', hash: 'SHA-256' },
-        false,
-        ['sign']
-      );
+    // Cryptographically verify HMAC-SHA256 signature
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
 
-      const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(base64Data));
-      const bytes = new Uint8Array(sigBuf);
-      let binary = '';
-      for (let i = 0; i < bytes.byteLength; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      const expectedSig = btoa(binary)
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-
-      if (signature !== expectedSig) return false;
+    const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(base64Data));
+    const bytes = new Uint8Array(sigBuf);
+    let binary = '';
+    for (let i = 0; i < bytes.byteLength; i++) {
+      binary += String.fromCharCode(bytes[i]);
     }
+    const expectedSig = btoa(binary)
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+
+    if (signature.length !== expectedSig.length) return false;
+    let diff = 0;
+    for (let i = 0; i < signature.length; i++) {
+      diff |= signature.charCodeAt(i) ^ expectedSig.charCodeAt(i);
+    }
+    if (diff !== 0) return false;
 
     return true;
   } catch {

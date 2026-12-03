@@ -131,29 +131,35 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Extend or create active holds for this session
+    // Extend or create active holds atomically for this session using upsert to avoid P2002 unique constraint conflicts
     const holdExpiration = calculateHoldExpiration();
-    for (const seat of heldSeats) {
-      if (seat.seatHold) {
-        await db.seatHold.update({
-          where: { id: seat.seatHold.id },
-          data: {
+    await db.$transaction(async (tx) => {
+      for (const seat of heldSeats) {
+        await tx.seatHold.upsert({
+          where: { busSeatId: seat.id },
+          update: {
             bookingSessionId,
             expiresAt: holdExpiration,
             status: 'ACTIVE',
+            heldAt: now,
+          },
+          create: {
+            busSeatId: seat.id,
+            busId,
+            seatId: seat.id,
+            bookingSessionId,
+            expiresAt: holdExpiration,
+            status: 'ACTIVE',
+            heldAt: now,
           },
         });
-      } else {
-        await db.seatHold.create({
-          data: {
-            busSeatId: seat.id,
-            bookingSessionId,
-            expiresAt: holdExpiration,
-            status: 'ACTIVE',
-          },
+
+        await tx.busSeat.update({
+          where: { id: seat.id },
+          data: { status: 'HELD', isAvailable: false },
         });
       }
-    }
+    });
 
     // Canonical Pricing Calculation
     const calculatedPricing = await calculateDynamicBookingPricing({
@@ -432,9 +438,14 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('[API_CREATE_UPI_ORDER_ERROR]:', error);
+    const isPrismaOrInternal = error?.code?.startsWith('P') || String(error?.message || '').includes('prisma');
     return NextResponse.json(
-      { error: error?.message || 'Failed to initialize UPI payment order' },
-      { status: 500 }
+      {
+        error: isPrismaOrInternal
+          ? 'Seat reservation conflict or temporary server issue. Please refresh your seats and try again.'
+          : (error?.message || 'Failed to initialize UPI payment order'),
+      },
+      { status: error?.code === 'P2002' ? 409 : 500 }
     );
   }
 }

@@ -19,12 +19,17 @@ export async function POST(request: NextRequest) {
     const secret = process.env.UPI_GATEWAY_SECRET;
     const signature = request.headers.get('x-gateway-signature') || payload.signature;
 
-    // Verify signature if secret is configured
-    if (secret && signature) {
-      const isValid = verifyGatewayWebhookSignature(rawBody, signature, secret);
-      if (!isValid) {
-        return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 });
-      }
+    // Require configured secret and valid cryptographic signature on all webhook calls
+    if (!secret) {
+      console.error('[WEBHOOK_UPI] Missing UPI_GATEWAY_SECRET configuration');
+      return NextResponse.json({ error: 'Webhook verification not configured' }, { status: 500 });
+    }
+    if (!signature || typeof signature !== 'string') {
+      return NextResponse.json({ error: 'Missing webhook signature' }, { status: 401 });
+    }
+    const isValid = verifyGatewayWebhookSignature(rawBody, signature, secret);
+    if (!isValid) {
+      return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 });
     }
 
     // Extract transaction identifiers
@@ -62,6 +67,11 @@ export async function POST(request: NextRequest) {
     }
 
     const booking = payment.booking;
+
+    if (amount > 0 && Math.abs(amount - payment.amount) > 1) {
+      console.warn(`[WEBHOOK_UPI] Amount mismatch for ${orderId}: expected ${payment.amount}, got ${amount}`);
+      return NextResponse.json({ error: 'Payment amount mismatch' }, { status: 400 });
+    }
 
     // Idempotency: If already confirmed, return success immediately
     if (booking.bookingStatus === 'CONFIRMED' && payment.status === 'PAID') {

@@ -12,9 +12,9 @@ export async function POST(request: NextRequest) {
   try {
     const admin = await getCurrentAdmin();
     const adminSecretHeader = request.headers.get('x-admin-secret');
-    const expectedSecret = process.env.ADMIN_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET || 'Trip@2026';
+    const expectedSecret = process.env.ADMIN_SECRET;
 
-    const isAuthorized = !!admin || (adminSecretHeader && adminSecretHeader === expectedSecret);
+    const isAuthorized = !!admin || (!!expectedSecret && !!adminSecretHeader && adminSecretHeader === expectedSecret);
 
     if (!isAuthorized) {
       return NextResponse.json({ error: 'Unauthorized. Admin credentials or secret required.' }, { status: 401 });
