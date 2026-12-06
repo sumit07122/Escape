@@ -3,11 +3,11 @@ export interface TripConfigData {
   tripTitle: string;
   subtitle: string;
   totalCapacity: number;
-  packagePrice: number; // Flat price per traveller (₹6,200)
-  duoPackagePrice?: number; // Flat price per traveller (₹6,200)
-  groupPackagePrice: number; // Flat price per traveller (₹6,200)
-  groupDiscountAmount?: number; // 0 (No automatic discount)
-  groupSizeThreshold: number; // 9999 (No group discount)
+  packagePrice: number; // Standard single price per traveller (₹6,200)
+  duoPackagePrice?: number; // Couple discounted price per traveller (₹6,000)
+  groupPackagePrice: number; // Group 4+ discounted price per traveller (₹6,000)
+  groupDiscountAmount?: number; // ₹200 discount per person for couples (2) & groups (4+)
+  groupSizeThreshold: number; // 4 (Groups of 4+ & couples of 2)
   depositPrice: number; // Advance reservation deposit per head (₹1,000)
   departureDate: string;
   returnDate: string;
@@ -27,10 +27,10 @@ export const DEFAULT_TRIP_CONFIG: TripConfigData = {
   subtitle: 'Explore More. Create Memories.',
   totalCapacity: 50,
   packagePrice: 6200,
-  duoPackagePrice: 6200,
-  groupPackagePrice: 6200,
-  groupDiscountAmount: 0,
-  groupSizeThreshold: 9999,
+  duoPackagePrice: 6000,
+  groupPackagePrice: 6000,
+  groupDiscountAmount: 200,
+  groupSizeThreshold: 4,
   depositPrice: 1000,
   departureDate: '2026-12-23',
   returnDate: '2026-12-28',

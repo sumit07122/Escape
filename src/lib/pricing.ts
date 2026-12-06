@@ -12,16 +12,10 @@ export interface PricingCalculationInput {
 
 /**
  * Server-side Pricing Engine for HIMALAYAN ESCAPE — CHRISTMAS SPECIAL 2026
- * Single Source of Truth (Part 2 — Final Official Trip Information):
- * - Flat package price: ₹6,200 per traveller.
+ * - Standard Single Rate: ₹6,200 per traveller.
+ * - Couples (2 travellers) & Groups of 4+ travellers: Special ₹200 discount per person (₹6,000/person).
  * - Booking deposit: ₹1,000 advance per traveller.
- * - Remaining balance: ₹5,200 per traveller (payable before coach boarding at GLA University).
- * - No automatic discounts (0 group discount, 0 couple discount, 0 referral discount).
- * 
- * Formula:
- * packageTotal = travellerCount * 6200
- * advanceAmount = travellerCount * 1000
- * remainingBalance = packageTotal - advanceAmount
+ * - Remaining balance: ₹5,200/person (standard) or ₹5,000/person (couples & 4+ groups), due before boarding at GLA University.
  */
 export async function calculateDynamicBookingPricing(input: PricingCalculationInput): Promise<BookingPricing> {
   const config = await getTripConfig();
@@ -30,10 +24,15 @@ export async function calculateDynamicBookingPricing(input: PricingCalculationIn
 
   const standardPackagePrice = Number(config.packagePrice) || PRICING_DEFAULTS.pricePerTraveller || 6200;
   const reservationAmountPerTraveller = Number(config.depositPrice) || PRICING_DEFAULTS.reservationAmountPerTraveller || 1000;
+  const groupThreshold = Number(config.groupSizeThreshold) >= 4 && Number(config.groupSizeThreshold) < 100 ? Number(config.groupSizeThreshold) : 4;
+  const perPersonDiscountRate = 200;
 
-  // Authoritative Pricing Formula (No automatic group or squad discounts)
+  const qualifiesForSpecialDiscount = travellersCount === 2 || travellersCount >= groupThreshold;
+  const savingsPerTraveller = qualifiesForSpecialDiscount ? perPersonDiscountRate : 0;
+  const effectivePricePerTraveller = Math.max(0, standardPackagePrice - savingsPerTraveller);
+
   const baseAmount = travellersCount * standardPackagePrice;
-  const appliedGroupDiscount = 0; // Strictly 0 per Part 2 specifications
+  const appliedGroupDiscount = travellersCount * savingsPerTraveller;
 
   // Coupon lookup & discount (only when explicit code entered by user)
   let couponDiscount = 0;
@@ -56,7 +55,7 @@ export async function calculateDynamicBookingPricing(input: PricingCalculationIn
     }
   }
 
-  const totalDiscount = couponDiscount;
+  const totalDiscount = appliedGroupDiscount + couponDiscount;
   const finalTotal = Math.max(0, baseAmount - totalDiscount);
   const depositTotal = travellersCount * reservationAmountPerTraveller;
   const remainingBalance = Math.max(0, finalTotal - depositTotal);
@@ -65,18 +64,18 @@ export async function calculateDynamicBookingPricing(input: PricingCalculationIn
     travellersCount,
     baseAmount,
     totalAmount: finalTotal,
-    pricePerTraveller: standardPackagePrice,
+    pricePerTraveller: effectivePricePerTraveller,
     reservationAmountPerTraveller,
     reservationAmount: depositTotal,
     remainingBalance,
     finalAmount: finalTotal,
     discountAmount: totalDiscount,
-    groupDiscountAmount: 0,
-    isGroupRate: false,
-    groupThreshold: 9999,
-    groupPackagePrice: standardPackagePrice,
+    groupDiscountAmount: appliedGroupDiscount,
+    isGroupRate: qualifiesForSpecialDiscount,
+    groupThreshold,
+    groupPackagePrice: Math.max(0, standardPackagePrice - perPersonDiscountRate),
     standardPackagePrice,
-    savingsPerTraveller: 0,
+    savingsPerTraveller,
     couponCode: appliedCouponCode,
     couponDiscount,
   };
@@ -91,9 +90,16 @@ export function calculateBookingPricing(input: PricingCalculationInput): Booking
 
   const standardPackagePrice = PRICING_DEFAULTS.pricePerTraveller || 6200;
   const reservationAmountPerTraveller = PRICING_DEFAULTS.reservationAmountPerTraveller || 1000;
+  const groupThreshold = 4;
+  const perPersonDiscountRate = 200;
+
+  const qualifiesForSpecialDiscount = travellersCount === 2 || travellersCount >= groupThreshold;
+  const savingsPerTraveller = qualifiesForSpecialDiscount ? perPersonDiscountRate : 0;
+  const effectivePricePerTraveller = Math.max(0, standardPackagePrice - savingsPerTraveller);
 
   const baseAmount = travellersCount * standardPackagePrice;
-  const finalTotal = baseAmount;
+  const appliedGroupDiscount = travellersCount * savingsPerTraveller;
+  const finalTotal = Math.max(0, baseAmount - appliedGroupDiscount);
   const depositTotal = travellersCount * reservationAmountPerTraveller;
   const remainingBalance = Math.max(0, finalTotal - depositTotal);
 
@@ -101,17 +107,17 @@ export function calculateBookingPricing(input: PricingCalculationInput): Booking
     travellersCount,
     baseAmount,
     totalAmount: finalTotal,
-    pricePerTraveller: standardPackagePrice,
+    pricePerTraveller: effectivePricePerTraveller,
     reservationAmountPerTraveller,
     reservationAmount: depositTotal,
     remainingBalance,
     finalAmount: finalTotal,
-    discountAmount: 0,
-    groupDiscountAmount: 0,
-    isGroupRate: false,
-    groupThreshold: 9999,
-    groupPackagePrice: standardPackagePrice,
+    discountAmount: appliedGroupDiscount,
+    groupDiscountAmount: appliedGroupDiscount,
+    isGroupRate: qualifiesForSpecialDiscount,
+    groupThreshold,
+    groupPackagePrice: Math.max(0, standardPackagePrice - perPersonDiscountRate),
     standardPackagePrice,
-    savingsPerTraveller: 0,
+    savingsPerTraveller,
   };
 }

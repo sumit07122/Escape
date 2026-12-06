@@ -85,10 +85,10 @@ export default function TripPricingConfigTab() {
 
   const standardPrice = Number(config.packagePrice) || 6200;
   const depositPrice = Number(config.depositPrice) || 1000;
-  const groupDiscountTotal = Number(config.groupDiscountAmount) || 0;
-  const groupThreshold = Number(config.groupSizeThreshold) || 9999;
+  const groupDiscountTotal = Number(config.groupDiscountAmount) || 200;
+  const groupThreshold = 4;
   const soloGateBalance = Math.max(0, standardPrice - depositPrice);
-  const fivePaxTotal = 5 * standardPrice;
+  const fivePaxTotal = 5 * (standardPrice - groupDiscountTotal);
   const fivePaxBalance = Math.max(0, fivePaxTotal - (5 * depositPrice));
 
   const handleSave = async (e: React.FormEvent) => {
@@ -439,11 +439,11 @@ export default function TripPricingConfigTab() {
                 required
                 min={0}
                 max={10000}
-                value={config.groupDiscountAmount ?? 0}
+                value={config.groupDiscountAmount ?? 200}
                 onChange={(e) => setConfig({ ...config, groupDiscountAmount: Number(e.target.value) })}
                 className="w-full px-4 py-3 rounded-xl bg-stone-950 border border-emerald-500/40 text-emerald-400 font-mono font-bold text-sm focus:border-emerald-400 focus:outline-none"
               />
-              <span className="text-[10px] text-emerald-500/80 block">Disabled for 2026 (Flat ₹6,200 everywhere)</span>
+              <span className="text-[10px] text-emerald-500/80 block">Special discount per person for Couples (2) &amp; Groups of 4+ (₹200/person)</span>
             </div>
 
             {/* Group Size Threshold */}

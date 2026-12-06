@@ -94,8 +94,9 @@ export async function POST(request: NextRequest) {
     // 6. Update global TripConfig
     await updateTripConfig({
       packagePrice: 6200,
-      groupDiscountAmount: 0,
-      groupSizeThreshold: 9999,
+      groupPackagePrice: 6000,
+      groupDiscountAmount: 200,
+      groupSizeThreshold: 4,
       depositPrice: 1000,
       totalCapacity: 50,
       departureDate: '2026-12-23',

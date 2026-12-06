@@ -74,9 +74,9 @@ export default function TermsPage() {
               <span>3. Package Pricing & Remaining Balance Schedule</span>
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-xs text-[#646864]">
-              <li><strong>Total Package Price:</strong> ₹6,200 per traveller all-inclusive.</li>
+              <li><strong>Total Package Price:</strong> ₹6,200 per traveller (₹6,000 per person for Couples & Groups of 4+ with ₹200/person special discount).</li>
               <li><strong>Advance Reservation Deposit:</strong> ₹1,000 per traveller paid at the time of booking to permanently lock coach seats and hotel allotments.</li>
-              <li><strong>Remaining Balance:</strong> ₹5,200 per traveller due before coach boarding at GLA University, Mathura, according to coordinator schedule.</li>
+              <li><strong>Remaining Balance:</strong> ₹5,200 per traveller (or ₹5,000 per traveller for Couples & Groups of 4+) due before coach boarding at GLA University, Mathura.</li>
               <li><strong>Balance Due Timing:</strong> The remaining balance must be settled before boarding at GLA University, Mathura. Failure to clear the balance may result in seat cancellation with forfeiture of the advance reservation deposit.</li>
             </ul>
           </section>

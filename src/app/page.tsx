@@ -33,9 +33,11 @@ export default async function HomePage() {
   const availableSeats = availability.availableSeats;
   const depPrice = Number(tripConfig.depositPrice) || 1000;
   const soloPrice = Number(tripConfig.packagePrice) || 6200;
-  const groupDiscount = 0;
-  const groupThreshold = 9999;
+  const perPersonDiscount = 200;
+  const discountedPrice = Math.max(0, soloPrice - perPersonDiscount);
+  const groupThreshold = 4;
   const soloBalance = Math.max(0, soloPrice - depPrice);
+  const discountedBalance = Math.max(0, discountedPrice - depPrice);
 
   // Retrieve user session from cookie if logged in
   const token =
@@ -246,7 +248,7 @@ export default async function HomePage() {
             Clear prices. Full adventure.
           </h2>
           <p className="text-sm sm:text-base text-[#646864] leading-relaxed">
-            Lock your seat with a ₹{depPrice.toLocaleString('en-IN')} advance deposit today. Flat ₹{soloPrice.toLocaleString('en-IN')} all-inclusive per traveller. Pay the remaining ₹{soloBalance.toLocaleString('en-IN')} balance before boarding.
+            Lock your seat with a ₹{depPrice.toLocaleString('en-IN')} advance deposit today. Single rate ₹{soloPrice.toLocaleString('en-IN')}/person, or ₹{discountedPrice.toLocaleString('en-IN')}/person for Couples &amp; Groups of 4+ (₹{perPersonDiscount} off each person).
           </p>
         </FadeInView>
 
@@ -264,7 +266,7 @@ export default async function HomePage() {
                     Standard Expedition
                   </h3>
                   <p className="mt-0.5 text-xs text-[#748078]">
-                    1 to {groupThreshold - 1} travellers
+                    Single or 3 travellers
                   </p>
                 </div>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#edf3ef] text-[#163C32]">
@@ -305,15 +307,15 @@ export default async function HomePage() {
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 shrink-0 text-[#245b4a]" />
-                    <span>2 Nights in 4-Star Riverside Hotel in Manali</span>
+                    <span>2 Nights Manali Hotel Stay</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 shrink-0 text-[#245b4a]" />
-                    <span>Total 3 Breakfasts & 3 Dinners included (Pure Veg)</span>
+                    <span>Total 3 Breakfasts &amp; 3 Dinners included (Pure Veg)</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 shrink-0 text-[#245b4a]" />
-                    <span>Day 5 Solang Valley Snow Point, Atal Tunnel & Kasol</span>
+                    <span>Day 4 Solang Valley, Atal Tunnel &amp; Sissu excursion</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 shrink-0 text-[#245b4a]" />
@@ -343,20 +345,20 @@ export default async function HomePage() {
             <div className="relative z-10">
               {/* Highlight Badge */}
               <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-[#f1c39e] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#1d2e27]">
-                <Users className="h-3.5 w-3.5" />
-                Friends & Duo Travel · Synchronized Seats
+                <Sparkles className="h-3.5 w-3.5" />
+                Couple &amp; Group 4-5+ Special · ₹{perPersonDiscount} Off/Person
               </div>
 
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f1c39e]">
-                    Group & Couple Coordination
+                    Couples (2) &amp; Squads (4+)
                   </span>
                   <h3 className="mt-1 text-2xl font-bold tracking-tight !text-white text-white">
-                    Adjacent Coach Seats & Rooms
+                    Special ₹{perPersonDiscount} Off Each Person
                   </h3>
                   <p className="mt-0.5 text-xs text-emerald-100/85">
-                    For duos, couples, and student friend squads
+                    Auto-applied for Couples &amp; Groups of {groupThreshold}+ travellers
                   </p>
                 </div>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#f1c39e]">
@@ -367,25 +369,28 @@ export default async function HomePage() {
               {/* Price & Savings */}
               <div className="mt-6 flex flex-wrap items-baseline gap-2.5">
                 <span className="text-4xl sm:text-5xl font-extrabold tracking-tight !text-white text-white">
-                  ₹6,200
+                  ₹{discountedPrice.toLocaleString('en-IN')}
                 </span>
-                <span className="text-sm font-medium text-emerald-100/80">flat per traveller</span>
+                <span className="text-base font-bold text-white/45 line-through">
+                  ₹{soloPrice.toLocaleString('en-IN')}
+                </span>
+                <span className="text-sm font-medium text-emerald-100/80">/ person</span>
               </div>
 
               {/* Deposit Pill */}
               <div className="mt-3 inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-black/25 px-3.5 py-2 text-xs font-semibold text-emerald-100/90 border border-white/10">
-                <span className="text-[#f1c39e] font-bold">₹1,000/person advance</span>
+                <span className="text-[#f1c39e] font-bold">₹{depPrice.toLocaleString('en-IN')}/person advance</span>
                 <span className="text-white/40">·</span>
-                <span>Remaining ₹5,200/person due before boarding at GLA</span>
+                <span>Remaining ₹{discountedBalance.toLocaleString('en-IN')}/person due before boarding at GLA</span>
               </div>
 
               {/* Example Breakdown Pill */}
               <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/25 bg-emerald-950/60 px-3.5 py-2 text-xs backdrop-blur-sm">
                 <span className="font-semibold text-emerald-100">
-                  5 Travellers: ₹31,000 total (₹5,000 advance)
+                  Couple: ₹{(discountedPrice * 2).toLocaleString('en-IN')} · 5 Friends: ₹{(discountedPrice * 5).toLocaleString('en-IN')} (Save ₹1,000)
                 </span>
                 <span className="shrink-0 rounded-full bg-[#f1c39e] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#1d2e27]">
-                  Transparent Rate
+                  Auto Applied
                 </span>
               </div>
 
@@ -445,7 +450,7 @@ export default async function HomePage() {
             </span>
             <span className="flex items-center gap-2 font-medium text-[#171918]">
               <Users className="h-4 w-4 text-[#163C32]" />
-              Flat ₹6,200 Rate Per Person
+              Couples &amp; 4+ Groups: ₹{perPersonDiscount} Off/Person
             </span>
           </div>
           <Link

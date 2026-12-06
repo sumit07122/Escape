@@ -44,7 +44,7 @@ export default function Footer() {
               </div>
             </Link>
             <p className="text-[#171918]/70 text-[11px] leading-relaxed">
-              Himalayan Escape 2026 (23–28 Dec). Pickup & Reporting: GLA University, Mathura. Package: ₹6,200 per traveller with ₹1,000 advance reservation deposit.
+              Himalayan Escape 2026 (23–28 Dec). Pickup & Reporting: GLA University, Mathura. Package: ₹6,200 single (₹200 off/person for Couples & 4+ Groups) with ₹1,000 advance deposit.
             </p>
           </div>
 

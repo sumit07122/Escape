@@ -10,24 +10,25 @@ import { INCLUSIONS_LIST, EXCLUSIONS_LIST, OPTIONAL_ACTIVITIES, TRIP_METADATA } 
 
 export const metadata = {
   title: 'Pricing | Himalayan Escape',
-  description: 'Clear expedition pricing: ₹6,200 per traveller with ₹1,000 advance reservation deposit and ₹5,200 remaining balance before boarding.',
+  description: 'Clear expedition pricing: ₹6,200 per traveller (₹6,000/person for Couples & Groups of 4+ with ₹200 off each person) with ₹1,000 advance deposit.',
 };
 
 export default async function PricingPage() {
   const config = await getTripConfig();
   const packagePrice = 6200;
+  const discountedPrice = 6000;
   const deposit = 1000;
   const remaining = 5200;
 
-  // Single Source of Truth Pricing Matrix (Part 2)
+  // Pricing Matrix: ₹6,200 single; ₹200/person off (₹6,000/person) for Couples (2) & Groups (4+)
   const pricingTiers = [
-    { pax: 1, total: 6200, deposit: 1000, balance: 5200 },
-    { pax: 2, total: 12400, deposit: 2000, balance: 10400 },
-    { pax: 3, total: 18600, deposit: 3000, balance: 15600 },
-    { pax: 4, total: 24800, deposit: 4000, balance: 20800 },
-    { pax: 5, total: 31000, deposit: 5000, balance: 26000 },
-    { pax: 6, total: 37200, deposit: 6000, balance: 31200 },
-    { pax: 10, total: 62000, deposit: 10000, balance: 52000 },
+    { pax: 1, label: 'Solo Explorer', perPerson: 6200, discount: 0, total: 6200, deposit: 1000, balance: 5200 },
+    { pax: 2, label: 'Couple / Duo (₹200 off/pax)', perPerson: 6000, discount: 400, total: 12000, deposit: 2000, balance: 10000 },
+    { pax: 3, label: 'Trio', perPerson: 6200, discount: 0, total: 18600, deposit: 3000, balance: 15600 },
+    { pax: 4, label: 'Group of 4 (₹200 off/pax)', perPerson: 6000, discount: 800, total: 24000, deposit: 4000, balance: 20000 },
+    { pax: 5, label: 'Squad of 5 (₹200 off/pax)', perPerson: 6000, discount: 1000, total: 30000, deposit: 5000, balance: 25000 },
+    { pax: 6, label: 'Squad of 6 (₹200 off/pax)', perPerson: 6000, discount: 1200, total: 36000, deposit: 6000, balance: 30000 },
+    { pax: 10, label: 'Group of 10 (₹200 off/pax)', perPerson: 6000, discount: 2000, total: 60000, deposit: 10000, balance: 50000 },
   ];
 
   return (
@@ -43,20 +44,20 @@ export default async function PricingPage() {
             Clear prices.<br className="hidden sm:block" /> Full Himalayan adventure.
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-[#65716b] sm:text-base">
-            Flat ₹{packagePrice.toLocaleString('en-IN')} all-inclusive per traveller. Lock your seat with a ₹{deposit.toLocaleString('en-IN')} advance deposit today. Remaining balance of ₹{remaining.toLocaleString('en-IN')} must be paid before boarding at GLA University, Mathura.
+            Single rate ₹{packagePrice.toLocaleString('en-IN')} per traveller (₹{remaining.toLocaleString('en-IN')} balance). Couples (2) and Groups of 4–5+ get a special ₹200 discount per person — just ₹{discountedPrice.toLocaleString('en-IN')}/person! Lock your seat with a ₹{deposit.toLocaleString('en-IN')} advance deposit today.
           </p>
 
           {/* Expedition Terms Card */}
           <div className="mt-7 flex max-w-4xl flex-col justify-between gap-4 rounded-[1.5rem] border border-[#ead7c3] bg-[#fffaf3] p-5 sm:flex-row sm:items-center sm:p-6 shadow-sm">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#bd744c]">
-                <ShieldCheck className="w-3.5 h-3.5" /> Official Expedition Rate
+                <ShieldCheck className="w-3.5 h-3.5" /> Couple &amp; Group 4+ Special Offer
               </div>
               <h2 className="text-xl font-semibold tracking-tight text-[#15392f] sm:text-2xl">
-                Flat ₹6,200 per Traveller • Zero Hidden Charges
+                ₹6,200 Single • ₹6,000/Person for Couples &amp; 4+ Groups
               </h2>
               <p className="text-xs leading-5 text-[#65716b]">
-                Reserve your bus seat and hotel allotment with an advance of ₹1,000. Settle the balance of ₹5,200 at the GLA University departure gate.
+                Reserve your seat with ₹1,000 advance/person. Settle the remaining balance (₹5,200 single or ₹5,000 discounted) at GLA University before boarding.
               </p>
             </div>
             <Link
@@ -81,7 +82,7 @@ export default async function PricingPage() {
               Official Traveller Pricing Breakdown
             </h2>
             <p className="text-xs text-[#748078]">
-              Every booking follows the exact formula: Package Total = Travellers × ₹6,200 | Advance = Travellers × ₹1,000 | Balance = Package Total − Advance.
+              Single rate: ₹6,200/person | Couples (2) &amp; Groups (4+): ₹6,000/person (₹200 special discount each). Advance: ₹1,000/person.
             </p>
           </div>
 
@@ -102,7 +103,12 @@ export default async function PricingPage() {
                     className="transition-colors hover:bg-[#f9f8f4]"
                   >
                     <td className="py-3.5 px-3 font-bold text-[#163c32]">
-                      {tier.pax} {tier.pax === 1 ? 'Traveller' : 'Travellers'}
+                      <span>{tier.pax} {tier.pax === 1 ? 'Traveller' : 'Travellers'}</span>
+                      {tier.discount > 0 && (
+                        <span className="ml-2 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                          Save ₹{tier.discount.toLocaleString('en-IN')}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3.5 px-3 font-extrabold text-[#17251f]">₹{tier.total.toLocaleString('en-IN')}</td>
                     <td className="py-3.5 px-3 text-[#bd744c] font-bold">

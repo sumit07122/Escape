@@ -310,31 +310,37 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
     checkAuth();
   }, []);
 
-  // Instant Client Pricing calculation (Flat ₹6,200 per traveller, ₹1,000 deposit, ₹5,200 balance)
+  // Instant Client Pricing calculation (₹6,200 single; ₹200/person off for Couples [2] & Groups [4+])
   const updatePricing = useCallback((count: number) => {
     const singleRate = Number(config.packagePrice) || 6200;
     const depositPerHead = Number(config.depositPrice) || 1000;
+    const groupThreshold = 4;
+    const qualifiesForDiscount = count === 2 || count >= groupThreshold;
+    const perPersonSavings = qualifiesForDiscount ? 200 : 0;
+    const effectiveRate = Math.max(0, singleRate - perPersonSavings);
 
     const rawTotal = count * singleRate;
+    const totalDiscount = count * perPersonSavings;
+    const finalTotal = Math.max(0, rawTotal - totalDiscount);
     const depositTotal = count * depositPerHead;
-    const balanceDue = rawTotal - depositTotal;
+    const balanceDue = Math.max(0, finalTotal - depositTotal);
 
     setPricing({
       travellersCount: count,
       baseAmount: rawTotal,
-      totalAmount: rawTotal,
-      pricePerTraveller: singleRate,
+      totalAmount: finalTotal,
+      pricePerTraveller: effectiveRate,
       reservationAmountPerTraveller: depositPerHead,
       reservationAmount: depositTotal,
       remainingBalance: balanceDue,
-      finalAmount: rawTotal,
-      discountAmount: 0,
-      groupDiscountAmount: 0,
-      isGroupRate: false,
-      groupThreshold: 9999,
-      groupPackagePrice: singleRate,
+      finalAmount: finalTotal,
+      discountAmount: totalDiscount,
+      groupDiscountAmount: totalDiscount,
+      isGroupRate: qualifiesForDiscount,
+      groupThreshold,
+      groupPackagePrice: Math.max(0, singleRate - 200),
       standardPackagePrice: singleRate,
-      savingsPerTraveller: 0,
+      savingsPerTraveller: perPersonSavings,
     });
   }, [config]);
 
@@ -706,10 +712,10 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                   }`}
               >
                 <span className="absolute -top-2 right-1.5 px-1.5 py-0.5 rounded-full bg-[#d87945] text-white text-[8px] font-bold uppercase tracking-wider shadow-xs">
-                  ADJACENT
+                  ₹200 OFF/PAX
                 </span>
                 <span className="block text-[11px] font-medium uppercase tracking-wider text-inherit/80">Couple / Duo</span>
-                <span className="text-xs font-bold tabular-nums">₹12,400</span>
+                <span className="text-xs font-bold tabular-nums">₹12,000</span>
               </button>
               <button
                 type="button"
@@ -722,8 +728,11 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                   : 'bg-white text-[#171918] border-[#D8D2C4] hover:bg-stone-50'
                   }`}
               >
+                <span className="absolute -top-2 right-1.5 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[8px] font-bold uppercase tracking-wider shadow-xs">
+                  ₹200 OFF/PAX
+                </span>
                 <span className="block text-[11px] font-medium uppercase tracking-wider text-inherit/80">Squad (5)</span>
-                <span className="text-xs font-bold tabular-nums">₹31,000</span>
+                <span className="text-xs font-bold tabular-nums">₹30,000</span>
               </button>
             </div>
 
@@ -778,7 +787,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                 </div>
                 <div className="text-sm sm:text-base font-semibold tracking-tight text-[#163C32]">
                   <span>
-                    Package: <strong className="text-emerald-950 font-bold tabular-nums">₹{pricing.totalAmount.toLocaleString('en-IN')}</strong> All-Inclusive (₹6,200 per traveller)
+                    Package: <strong className="text-emerald-950 font-bold tabular-nums">₹{pricing.totalAmount.toLocaleString('en-IN')}</strong> All-Inclusive (₹{pricing.pricePerTraveller.toLocaleString('en-IN')}/traveller{(pricing.savingsPerTraveller ?? 0) > 0 ? ` · ₹${pricing.savingsPerTraveller} off/person applied` : ''})
                   </span>
                 </div>
                 <p className="text-xs text-[#3a5247] font-normal leading-relaxed">
@@ -1358,6 +1367,15 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                 <span className="font-medium">Total Package ({travellersCount} {travellersCount === 1 ? 'Traveller' : 'Travellers'}):</span>
                 <span className="font-mono font-bold text-[#171918] tabular-nums">₹{pricing.baseAmount.toLocaleString('en-IN')}</span>
               </div>
+              {pricing.discountAmount > 0 && (
+                <div className="flex justify-between items-center text-xs text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/60">
+                  <span className="flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{travellersCount === 2 ? 'Couple' : 'Group (4+)'} Special Discount (₹200/person):</span>
+                  </span>
+                  <span className="font-mono tabular-nums font-bold">−₹{pricing.discountAmount.toLocaleString('en-IN')}</span>
+                </div>
+              )}
 
               {/* Deposit Card */}
               <div className="p-3.5 rounded-xl bg-gradient-to-br from-[#163C32]/5 to-transparent border border-[#163C32]/15">
@@ -1697,7 +1715,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-[#171918]">Couple / Duo Pass (2 Seats)</span>
-                    <span className="text-xs font-bold text-[#d87945]">₹12,400</span>
+                    <span className="text-xs font-bold text-[#d87945]">₹12,000 <span className="text-[10px] font-medium">(₹200 off/pax)</span></span>
                   </div>
                   <p className="text-[11px] text-[#646864]">Guaranteed adjacent 2-seat pairing & double passenger registration.</p>
                 </div>
@@ -1715,7 +1733,7 @@ export default function BookingFlow({ initialConfig, initialUser }: BookingFlowP
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-[#171918]">Campus Squad (5 Seats)</span>
-                    <span className="text-xs font-bold text-[#163C32]">₹31,000</span>
+                    <span className="text-xs font-bold text-[#163C32]">₹30,000 <span className="text-[10px] font-medium text-emerald-700">(₹200 off/pax)</span></span>
                   </div>
                   <p className="text-[11px] text-[#646864]">5 dedicated seats together with verified group coordination.</p>
                 </div>

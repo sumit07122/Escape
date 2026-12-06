@@ -16,16 +16,16 @@ export const TRIP_METADATA = {
 };
 
 export const PRICING_DEFAULTS = {
-  pricePerTraveller: 6200, // ₹6,200 flat package rate
-  duoPricePerTraveller: 6200,
-  squadPricePerTraveller: 6200,
-  groupPricePerTraveller: 6200,
-  groupDiscountAmount: 0, // No automatic group discount
-  groupThreshold: 9999,
+  pricePerTraveller: 6200, // ₹6,200 standard single package rate
+  duoPricePerTraveller: 6000, // ₹6,000 per person for Couples (₹200/person off)
+  squadPricePerTraveller: 6000, // ₹6,000 per person for Groups of 4+ (₹200/person off)
+  groupPricePerTraveller: 6000, // ₹6,000 per person for Groups of 4+
+  groupDiscountAmount: 200, // ₹200 special discount per person for couples (2) & groups (4+)
+  groupThreshold: 4, // Group discount threshold (4+ travellers, plus couples of 2)
   singlePrice: 6200,
   reservationAmountPerTraveller: 1000, // ₹1,000 reservation deposit per traveller
   reservationAmount: 1000,
-  remainingBalancePerTraveller: 5200, // ₹5,200 remaining balance per traveller
+  remainingBalancePerTraveller: 5200, // ₹5,200 remaining balance per traveller (₹5,000 with discount)
   seatHoldMinutes: 10, // 10-minute hold duration
 };
 
@@ -277,7 +277,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'What is the pricing per traveller?',
-    a: 'Package price is a flat ₹6,200 per traveller with a ₹1,000 reservation deposit per person (remaining ₹5,200 balance payable before boarding at GLA University, Mathura). All taxes and listed inclusions are included.',
+    a: 'Standard single price is ₹6,200 per traveller with a ₹1,000 reservation deposit (remaining ₹5,200 balance payable before boarding at GLA University, Mathura). Couples (2 travellers) and Groups of 4+ travellers get a special ₹200 discount per person — making it ₹6,000 per traveller (₹1,000 advance + ₹5,000 balance).',
   },
   {
     q: 'Can I book for a group of friends?',
